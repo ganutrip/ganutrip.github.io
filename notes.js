@@ -43,10 +43,14 @@ function renderNotes(){
   if(!body) return;
   body.innerHTML = "";
 
-  if(notesTab === "notes") renderNotesList(t, body);
-  else renderItineraryList(t, body);
+  if(notesTab === "notes"){
+    body.classList.remove("timeline");
+    renderNotesList(t, body);
+  }else{
+    body.classList.add("timeline");
+    renderItineraryList(t, body);
+  }
 }
-
 /* ---------- NOTES ---------- */
 function renderNotesList(t, body){
   if(t.notes.length === 0){
@@ -55,6 +59,7 @@ function renderNotesList(t, body){
     t.notes.forEach((n, idx)=>{
       const div = document.createElement("div");
       div.className = "note-item";
+if(n.done) div.style.borderLeftColor = "var(--leaf)";
 
       if(editingNoteIndex === idx){
         div.innerHTML = `
