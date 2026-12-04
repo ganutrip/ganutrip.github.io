@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="games.css">
 <link rel="stylesheet" href="notes.css">
 <style>
-  :root{
+:root{
     --sun:#ffb703; --sun-dark:#fb8500; --sea:#219ebc; --sea-dark:#023047;
     --leaf:#2a9d8f; --coral:#ef476f; --sand:#fff8e7; --sand-dark:#ffe8c2;
     --cream:#fffdf7; --text:#3d2c1e; --muted:#8a7563;
@@ -48,6 +48,21 @@
       radial-gradient(circle at 88% 92%, #16302c 0%, transparent 40%),
       linear-gradient(180deg,#12100d 0%,#1a1410 100%);
   }
+  .btn-delete-trip{
+    background:rgba(255,59,48,.12);
+    color:#FF3B30;
+    border:none;
+    padding:6px 12px;
+    border-radius:14px;
+    font-size:.72rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+    font-family:inherit;
+    backdrop-filter:blur(8px);
+  }
+  .btn-delete-trip:hover{background:rgba(255,59,48,.22);transform:scale(1.04);}
+  .btn-delete-trip:active{transform:scale(.96);}
 
   .travel-bg,.ocean-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
   .travel-icon,.fish{position:absolute;opacity:.22;animation:travelFloat linear infinite;}
@@ -529,6 +544,19 @@
   </div>
 </div>
 
+<div class="modal" id="modalDeleteTrip">
+  <div class="modal-box" style="max-width:440px;">
+    <h3>⚠️ Delete Trip?</h3>
+    <p id="deleteTripMsg" style="font-size:.86rem;line-height:1.5;margin-bottom:10px;"></p>
+    <p style="font-size:.8rem;opacity:.75;margin-bottom:6px;">Type the trip name to confirm:</p>
+    <input id="deleteTripInput" placeholder="Type trip name..." autocomplete="off" style="width:100%;padding:10px;border-radius:12px;border:2px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;">
+    <div class="modal-actions">
+      <button class="btn btn-sand" onclick="tutupModal('modalDeleteTrip')">Cancel</button>
+      <button class="btn btn-danger" id="deleteTripConfirmBtn" disabled onclick="confirmDeleteTrip()">Delete</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -898,8 +926,8 @@ function renderLanding(){
       else cdHTML=`<div class="countdown">⏳ ${diff} days left</div>`;
     }
     card.innerHTML=`
-      <div class="trip-actions"><button class="del" title="Delete (tap twice)" onclick="event.stopPropagation();handleDeleteTrip('${t.id}',this)">🗑️</button></div>
-      <h3>🏝️ ${t.nama}</h3>
+      <div class="trip-actions"><button class="btn-delete-trip" onclick="event.stopPropagation();handleDeleteTrip('${t.id}',this)">Delete</button></div>
+<h3>🏝️ ${t.nama}</h3>
       <div class="meta">📅 ${t.tarikh||"-"}<br>👥 ${t.peserta.length} members · 📆 ${t.bulan.length} months</div>
       <div class="progress"><div class="progress-bar" style="width:${pct}%">${pct}%</div></div>
       <div class="trip-stats"><span>💰 RM${tb}</span><span>🎯 RM${ts}</span><span>💸 RM${ts-tb}</span></div>
@@ -909,9 +937,33 @@ function renderLanding(){
   });
 }
 
-function handleDeleteTrip(id,btn){
-  if(!armDelete("trip",id,btn,()=>padamTripById(id)))toast("🗑️ Tap again to delete");
+let pendingDeleteTripId = null;
+
+function handleDeleteTrip(id, btn){
+  const t = data.trips.find(x=>x.id===id);
+  if(!t) return;
+  pendingDeleteTripId = id;
+  const msg = document.getElementById("deleteTripMsg");
+  msg.innerHTML = `This will move <b>${t.nama}</b> to Trash. You can restore it later.`;
+  const input = document.getElementById("deleteTripInput");
+  input.value = "";
+  const btnConfirm = document.getElementById("deleteTripConfirmBtn");
+  btnConfirm.disabled = true;
+  input.oninput = () => {
+    btnConfirm.disabled = input.value.trim().toLowerCase() !== t.nama.trim().toLowerCase();
+  };
+  document.getElementById("modalDeleteTrip").classList.add("show");
+  setTimeout(()=>input.focus(), 50);
 }
+
+function confirmDeleteTrip(){
+  if(!pendingDeleteTripId) return;
+  const id = pendingDeleteTripId;
+  pendingDeleteTripId = null;
+  tutupModal("modalDeleteTrip");
+  padamTripById(id);
+}
+
 function bukaTrip(id){
   activeTripId=id;
   localStorage.setItem("triptracker_active",id);
