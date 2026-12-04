@@ -408,8 +408,7 @@
     <button class="btn btn-sun" onclick="bukaModalBulan()">➕ Add Month</button>
     <button class="btn btn-green" onclick="exportCSV()">📤 CSV</button>
     <button class="btn btn-sand" onclick="backupTrip()">💾 Backup</button>
-    <button class="btn btn-primary" onclick="toggleNotesPanel()">📝 Notes</button>
-  </div>
+    </div>
 
   <div class="cards">
     <div class="card"><div class="label">Collected</div><div class="value" id="totalKutipan">RM0</div></div>
@@ -429,7 +428,7 @@
   </div>
 
   <!-- 📝 NOTES & ITINERARY -->
-  <div class="notes-panel" id="notesPanel" style="display:none;">
+  <div class="notes-panel" id="notesPanel" style="display:block;">
     <div class="notes-header">
       <h3>📝 Notes & Itinerary</h3>
       <div class="notes-tabs">
@@ -438,9 +437,6 @@
       </div>
     </div>
     <div class="notes-body" id="notesBody"></div>
-    <div class="quick-loc" id="quickLoc">
-      <button onclick="promptQuickLocation()">📍 Tukar Lokasi</button>
-    </div>
   </div>
 
   <div class="section-title">📊 Saving Records</div>
@@ -576,6 +572,30 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const DOC_REF = db.collection("triptracker").doc("main");
 const PRESENCE = db.collection("presence");
+
+const DRIVE_BACKUP_URL = "https://script.google.com/macros/s/AKfycby8tC-H901JU7Ja_uBzK1Inm48m2FqWD49_Q6blNKY1RxrXaCXJUy4dDKopLJk5HZQa/exec";
+
+let driveBackupTimer = null;
+function autoBackupToDrive(){
+  clearTimeout(driveBackupTimer);
+  driveBackupTimer = setTimeout(async ()=>{
+    try{
+      const payload = JSON.stringify({
+        savedAt: new Date().toISOString(),
+        data: data
+      });
+      await fetch(DRIVE_BACKUP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {"Content-Type": "text/plain"},
+        body: payload
+      });
+      console.log("✅ Drive backup sent");
+    }catch(err){
+      console.warn("⚠️ Drive backup failed:", err);
+    }
+  }, 3000);
+}
 
 const SESSION_ID = (crypto.randomUUID ? crypto.randomUUID() : "s_"+Date.now()+"_"+Math.random().toString(36).slice(2));
 const PRESENCE_HEARTBEAT = 15000;
@@ -828,6 +848,7 @@ function save(){
       toast("❌ Gagal simpan");
     }
   },400);
+  autoBackupToDrive();   // ← tambah ini
 }
 
 function muatDariBackupSetempat(){
@@ -1051,6 +1072,7 @@ function renderTrip(){
     });
   });
   document.body.onclick=e=>{if(!e.target.classList.contains("status")&&selectedCell&&activeTripId){selectedCell=null;renderTrip();}};
+if(typeof renderNotes === "function") renderNotes();
 }
 
 function handleEditPeserta(tripId,index,btn){
