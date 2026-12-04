@@ -1061,7 +1061,7 @@ function renderTrip(){
     const baki=s-b;jb+=b;js+=s;
     if(q&&!p.nama.toLowerCase().includes(q))return;
     const tr=document.createElement("tr");
-    let html=`<td>${i+1}</td><td class="name">${p.nama}</td><td><span class="tag ${p.jenis==="Dewasa"?"dewasa":"kanak"}">${p.jenis==="Dewasa"?"A":"K"}</span></td><td class="money">${yr}</td>`;
+    let html=`<td>${i+1}</td><td class="name">${p.nama}</td><td><span class="tag ${p.jenis==="Dewasa"?"dewasa":"kanak"}">${p.jenis==="Dewasa"?"Adult":"Kid"}</span></td><td class="money">${yr}</td>`;
     p.bayar.forEach((v,bi)=>{
       const isSel=selectedCell&&selectedCell.i===i&&selectedCell.b===bi;
       html+=`<td class="status ${isSel?'selected':''}" data-i="${i}" data-b="${bi}">${ikon(v)}</td>`;
