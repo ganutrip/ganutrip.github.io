@@ -53,24 +53,19 @@ body.dark{
 
 /* ===== VARIANTS ===== */
 .btn-primary{
-  background:linear-gradient(180deg,#3D9BFF,#0A84FF);
+  background:linear-gradient(180deg,#3D9BFF,var(--sea));
   color:#fff;
-  box-shadow:0 4px 14px rgba(10,132,255,.35);
+  box-shadow:0 4px 14px rgba(33,158,188,.35);
 }
 .btn-sun{
-  background:linear-gradient(180deg,#FFB340,#FF9F0A);
+  background:linear-gradient(180deg,#FFD166,var(--sun-dark));
   color:#fff;
-  box-shadow:0 4px 14px rgba(255,159,10,.35);
+  box-shadow:0 4px 14px rgba(251,133,0,.35);
 }
 .btn-green{
-  background:linear-gradient(180deg,#4ADE80,#30D158);
+  background:linear-gradient(180deg,#4ADE80,var(--leaf));
   color:#fff;
-  box-shadow:0 4px 14px rgba(48,209,88,.35);
-}
-.btn-danger{
-  background:linear-gradient(180deg,#FF6961,#FF3B30);
-  color:#fff;
-  box-shadow:0 4px 14px rgba(255,59,48,.35);
+  box-shadow:0 4px 14px rgba(42,157,143,.35);
 }
 .btn-sand{
   background:var(--ios-bg);
