@@ -22,7 +22,6 @@ function toggleNotesPanel(){
   const t = getTrip();
   if(t){ ensureNotes(t); renderNotes(); }
 }
-}
 
 function tukarNotesTab(tab){
   notesTab = tab;
