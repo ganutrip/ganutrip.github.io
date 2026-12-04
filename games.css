@@ -1,0 +1,54 @@
+/* ============================================================
+   MINI GAMES — Trip Tracker
+   Untuk buang game: padam <link games.css> dan <script games.js>
+   ============================================================ */
+
+.game-toggle{
+  display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;user-select:none;padding:14px 18px;margin:22px 0 0;
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);transition:.2s;
+}
+.game-toggle:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+.game-toggle .toggle-left{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem;}
+.game-toggle .toggle-right{display:flex;align-items:center;gap:8px;font-size:.81rem;opacity:.7;}
+.game-toggle .arrow{transition:transform .3s ease;font-size:.9rem;}
+.game-toggle.open .arrow{transform:rotate(180deg);}
+.game-content{max-height:0;overflow:hidden;opacity:0;transition:max-height .4s ease,opacity .3s ease,margin .3s ease;margin-top:0;}
+.game-content.open{max-height:4000px;opacity:1;margin-top:14px;}
+
+.game-tabs{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap;}
+.game-tab{padding:7px 15px;border-radius:13px;border:2px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:.77rem;font-weight:700;font-family:inherit;transition:.2s;}
+.game-tab.active{background:var(--ios-blue,#0A84FF);color:#fff;border-color:transparent;}
+
+/* ===== SUDOKU ===== */
+.sudoku-board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;max-width:360px;margin:0 auto;background:var(--sea-dark);padding:3px;border-radius:12px;}
+.sudoku-cell{aspect-ratio:1;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;cursor:pointer;border-radius:4px;transition:.1s;color:var(--sea-dark);}
+.sudoku-cell.fixed{background:var(--sand-dark);color:var(--sea-dark);cursor:default;}
+.sudoku-cell.selected{background:#ffd166 !important;}
+.sudoku-cell.error{background:#ffb4b4 !important;}
+.sudoku-cell:hover:not(.fixed){background:var(--sand-dark);}
+.sudoku-cell:nth-child(3n+1):not(:nth-child(9n+1)){border-left:2px solid var(--sea-dark);}
+.sudoku-cell:nth-child(n+19):nth-child(-n+27),
+.sudoku-cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--sea-dark);}
+.sudoku-numpad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:360px;margin:11px auto;}
+.sudoku-num{padding:11px;border-radius:12px;border:2px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;transition:.15s;font-family:inherit;}
+.sudoku-num:hover{background:var(--sand-dark);}
+.sudoku-info{text-align:center;margin:9px 0;font-size:.81rem;}
+
+/* ===== MEMORY ===== */
+.memory-board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:340px;margin:11px auto;}
+.memory-card{aspect-ratio:1;border-radius:13px;background:linear-gradient(135deg,var(--sun),var(--coral));cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.6rem;transition:.3s;color:#fff;}
+.memory-card.flipped{background:var(--card);border:2px solid var(--sun);color:var(--text);}
+.memory-card.matched{background:#d4edda;cursor:default;color:#155724;}
+
+/* ===== WORD SEARCH ===== */
+.word-cell{aspect-ratio:1;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;cursor:pointer;border-radius:4px;color:var(--sea-dark);user-select:none;transition:.15s;}
+.word-cell.found{background:#d4edda;color:#155724;}
+.word-cell.selected{background:#ffd166 !important;color:#023047;}
+.word-item{padding:3px 9px;border-radius:9px;background:var(--sand-dark);font-size:.77rem;font-weight:700;color:var(--text);}
+.word-item.found{background:#d4edda;text-decoration:line-through;opacity:.6;}
+
+/* ===== STATS ===== */
+.game-stats{text-align:center;font-size:.83rem;margin:9px 0;display:flex;gap:13px;justify-content:center;flex-wrap:wrap;}
+.game-stats span{background:var(--card);padding:5px 11px;border-radius:11px;border:1px solid var(--border);color:var(--text);font-weight:700;}
