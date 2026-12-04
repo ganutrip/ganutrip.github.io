@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#90e0ef"/>
+      <stop offset="55%" stop-color="#00b4d8"/>
+      <stop offset="100%" stop-color="#006d9c"/>
+    </radialGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe066"/>
+      <stop offset="100%" stop-color="#ff9f1c"/>
+    </linearGradient>
+    <linearGradient id="wave1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48cae4"/>
+      <stop offset="100%" stop-color="#0096c7"/>
+    </linearGradient>
+    <linearGradient id="wave2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0077b6"/>
+      <stop offset="100%" stop-color="#023e8a"/>
+    </linearGradient>
+    <clipPath id="circle">
+      <circle cx="256" cy="256" r="248"/>
+    </clipPath>
+  </defs>
+
+  <!-- latar bulat -->
+  <circle cx="256" cy="256" r="248" fill="url(#sky)"/>
+
+  <g clip-path="url(#circle)">
+    <!-- sinar matahari -->
+    <g stroke="#ffe066" stroke-width="14" stroke-linecap="round" opacity="0.85">
+      <line x1="256" y1="70" x2="256" y2="120"/>
+      <line x1="256" y1="300" x2="256" y2="340"/>
+      <line x1="100" y1="200" x2="150" y2="200"/>
+      <line x1="362" y1="200" x2="412" y2="200"/>
+      <line x1="140" y1="90" x2="175" y2="125"/>
+      <line x1="337" y1="275" x2="372" y2="310"/>
+      <line x1="140" y1="310" x2="175" y2="275"/>
+      <line x1="337" y1="125" x2="372" y2="90"/>
+    </g>
+
+    <!-- matahari -->
+    <circle cx="256" cy="200" r="92" fill="url(#sun)"/>
+    <!-- pipi -->
+    <circle cx="220" cy="222" r="12" fill="#ff6b6b" opacity="0.45"/>
+    <circle cx="292" cy="222" r="12" fill="#ff6b6b" opacity="0.45"/>
+    <!-- mata -->
+    <circle cx="226" cy="192" r="10" fill="#3d2c1e"/>
+    <circle cx="286" cy="192" r="10" fill="#3d2c1e"/>
+    <!-- senyum -->
+    <path d="M222 220 Q256 252 290 220" stroke="#3d2c1e" stroke-width="9" fill="none" stroke-linecap="round"/>
+
+    <!-- ombak lapisan belakang -->
+    <path d="M-20 360 Q40 330 100 360 T220 360 T340 360 T460 360 T580 360 V520 H-20 Z" fill="url(#wave1)" opacity="0.95"/>
+    <!-- ombak lapisan depan -->
+    <path d="M-20 400 Q50 370 120 400 T260 400 T400 400 T540 400 V520 H-20 Z" fill="url(#wave2)"/>
+    <!-- buih ombak -->
+    <path d="M-20 400 Q50 370 120 400 T260 400 T400 400 T540 400" stroke="#ffffff" stroke-width="8" fill="none" opacity="0.6" stroke-linecap="round"/>
+    <path d="M-20 360 Q40 330 100 360 T220 360 T340 360 T460 360 T580 360" stroke="#ffffff" stroke-width="6" fill="none" opacity="0.35" stroke-linecap="round"/>
+  </g>
+
+  <!-- bingkai bulat -->
+  <circle cx="256" cy="256" r="248" fill="none" stroke="#023e8a" stroke-width="10"/>
+</svg>
