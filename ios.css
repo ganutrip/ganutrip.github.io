@@ -20,26 +20,69 @@ body.dark{
   --ios-card:rgba(44,44,46,.78);
   --ios-border:rgba(255,255,255,.1);
 }
+
+/* ===== BUTTON BASE ===== */
 .btn{
-  border:none;padding:11px 18px;border-radius:16px;font-weight:700;
-  font-size:.82rem;font-family:inherit;cursor:pointer;
-  transition:all .25s var(--ios-spring);
-  backdrop-filter:var(--ios-blur);-webkit-backdrop-filter:var(--ios-blur);
-  display:inline-flex;align-items:center;gap:6px;
-}
-.btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:var(--ios-shadow-hover);}
-.btn:active{transform:scale(.96);}
-.btn-primary{background:var(--ios-blue);color:#fff;}
-.btn-danger{background:var(--ios-red);color:#fff;}
-.btn-green{background:var(--ios-green);color:#fff;}
-.btn-sand{background:var(--ios-bg);color:var(--text);border:1px solid var(--ios-border);}
-.btn-sun{background:var(--ios-orange);color:#fff;}
-.btn-sm{padding:6px 11px;font-size:.72rem;border-radius:12px;}
-.modal-box{
-  background:var(--ios-card);
-  border-radius:26px;
+  border:none;
+  padding:11px 18px;
+  border-radius:16px;
+  font-weight:700;
+  font-size:.82rem;
+  font-family:inherit;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:transform .25s var(--ios-spring), box-shadow .25s var(--ios-spring), background .2s ease;
   backdrop-filter:var(--ios-blur);
   -webkit-backdrop-filter:var(--ios-blur);
-  box-shadow:0 30px 60px rgba(0,0,0,.3);
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.btn:hover{
+  transform:translateY(-2px) scale(1.02);
+  box-shadow:var(--ios-shadow-hover);
+}
+.btn:active{
+  transform:scale(.96);
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+}
+
+/* ===== VARIANTS ===== */
+.btn-primary{
+  background:linear-gradient(180deg,#3D9BFF,#0A84FF);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(10,132,255,.35);
+}
+.btn-sun{
+  background:linear-gradient(180deg,#FFB340,#FF9F0A);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(255,159,10,.35);
+}
+.btn-green{
+  background:linear-gradient(180deg,#4ADE80,#30D158);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(48,209,88,.35);
+}
+.btn-danger{
+  background:linear-gradient(180deg,#FF6961,#FF3B30);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(255,59,48,.35);
+}
+.btn-sand{
+  background:var(--ios-bg);
+  color:var(--text);
   border:1px solid var(--ios-border);
+}
+.btn-sand:hover{
+  background:rgba(120,120,128,.16);
+}
+
+/* ===== SMALL ===== */
+.btn-sm{
+  padding:6px 12px;
+  font-size:.72rem;
+  border-radius:12px;
 }
