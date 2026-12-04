@@ -275,16 +275,6 @@ function saveItiEdit(idx){
   renderNotes();
 }
 
-/* ---------- QUICK LOCATION (last-minute) ---------- */
-function quickLocationChange(newLocation){
-  const t = getTrip(); if(!t) return;
-  t.nama = newLocation;
-  save();
-  if(typeof renderTrip === "function") renderTrip();
-  if(typeof renderLanding === "function") renderLanding();
-  if(typeof toast === "function") toast("📍 Lokasi dikemas kini: " + newLocation);
-}
-
 /* ---------- Escape HTML ---------- */
 function escapeHtml(s){
   return String(s||"").replace(/[&<>"']/g, c=>({
