@@ -18,12 +18,10 @@ function ensureNotes(t){
 function toggleNotesPanel(){
   const panel = document.getElementById("notesPanel");
   if(!panel) return;
-  const isHidden = panel.style.display === "none" || !panel.style.display;
-  panel.style.display = isHidden ? "block" : "none";
-  if(isHidden){
-    const t = getTrip();
-    if(t){ ensureNotes(t); renderNotes(); }
-  }
+  panel.style.display = "block";
+  const t = getTrip();
+  if(t){ ensureNotes(t); renderNotes(); }
+}
 }
 
 function tukarNotesTab(tab){
