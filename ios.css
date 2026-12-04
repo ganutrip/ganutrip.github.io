@@ -1,0 +1,45 @@
+:root{
+  --ios-blue:#0A84FF;
+  --ios-red:#FF3B30;
+  --ios-green:#30D158;
+  --ios-orange:#FF9F0A;
+  --ios-purple:#BF5AF2;
+  --ios-teal:#5AC8FA;
+  --ios-gray:#8E8E93;
+  --ios-bg:rgba(242,242,247,.82);
+  --ios-card:rgba(255,255,255,.78);
+  --ios-border:rgba(60,60,67,.12);
+  --ios-radius:22px;
+  --ios-blur:blur(20px);
+  --ios-shadow:0 10px 30px rgba(0,0,0,.1);
+  --ios-shadow-hover:0 18px 40px rgba(0,0,0,.16);
+  --ios-spring:cubic-bezier(.34,1.56,.64,1);
+}
+body.dark{
+  --ios-bg:rgba(28,28,30,.85);
+  --ios-card:rgba(44,44,46,.78);
+  --ios-border:rgba(255,255,255,.1);
+}
+.btn{
+  border:none;padding:11px 18px;border-radius:16px;font-weight:700;
+  font-size:.82rem;font-family:inherit;cursor:pointer;
+  transition:all .25s var(--ios-spring);
+  backdrop-filter:var(--ios-blur);-webkit-backdrop-filter:var(--ios-blur);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:var(--ios-shadow-hover);}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:var(--ios-blue);color:#fff;}
+.btn-danger{background:var(--ios-red);color:#fff;}
+.btn-green{background:var(--ios-green);color:#fff;}
+.btn-sand{background:var(--ios-bg);color:var(--text);border:1px solid var(--ios-border);}
+.btn-sun{background:var(--ios-orange);color:#fff;}
+.btn-sm{padding:6px 11px;font-size:.72rem;border-radius:12px;}
+.modal-box{
+  background:var(--ios-card);
+  border-radius:26px;
+  backdrop-filter:var(--ios-blur);
+  -webkit-backdrop-filter:var(--ios-blur);
+  box-shadow:0 30px 60px rgba(0,0,0,.3);
+  border:1px solid var(--ios-border);
+}
