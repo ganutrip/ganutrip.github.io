@@ -1350,20 +1350,49 @@ function backupAll(){
   toast("💾 Backup saved");
 }
 function restoreAll(e){
-  const file=e.target.files[0];if(!file)return;
-  const r=new FileReader();
-  r.onload=()=>{
+  const file = e.target.files[0];
+  if(!file) return;
+
+  const r = new FileReader();
+  r.onload = () => {
     try{
-      const d=JSON.parse(r.result);
-      if(!d.trips)throw new Error();
-      data.trips=d.trips;
-      data.deletedTrips=d.deletedTrips||[];
-      data.deletedPeserta=d.deletedPeserta||[];
-      data.deletedBulan=d.deletedBulan||[];
-      save();renderLanding();toast("📥 Data restored");
-    }catch(err){toast("❌ Invalid file");}
-    e.target.value="";
+      let d = JSON.parse(r.result);
+
+      // Jika fail dari Drive (ada savedAt + data), ambil bahagian data
+      if(d.data && d.data.trips) d = d.data;
+
+      // Semak struktur minimum
+      if(!d.trips || !Array.isArray(d.trips)) throw new Error("Format tidak sah");
+
+      // Pengesahan sebelum timpa data
+      confirmBox(
+        "Restore Backup",
+        "This will replace ALL current data with the backup file. Continue?",
+        () => {
+          data.trips = d.trips;
+          data.deletedTrips = d.deletedTrips || [];
+          data.deletedPeserta = d.deletedPeserta || [];
+          data.deletedBulan = d.deletedBulan || [];
+
+          // Simpan ke Firestore + local + Drive
+          save();
+
+          // Kemas kini paparan
+          renderLanding();
+
+          // Beritahu pengguna
+          toast("📥 Data restored successfully");
+        }
+      );
+    }catch(err){
+      console.error("Restore error:", err);
+      toast("❌ Invalid or corrupted backup file");
+    }
+
+    // Reset input supaya fail yang sama boleh dipilih semula
+    e.target.value = "";
   };
+
   r.readAsText(file);
 }
 
