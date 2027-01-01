@@ -277,7 +277,8 @@ body.dark .countdown.urgent{background:#3a0000;color:#ffb4b4;}
       <span class="badge" id="badgeArkib">📦 0 Arkib</span>
       <span class="badge online" id="badgeOnlineLanding"><span class="online-dot"></span> <span id="onlineCountLanding">0</span> online</span>
       <span class="badge sync" id="badgeSync">🟡 Connecting...</span>
-      <button class="badge" id="btnDark" onclick="toggleDark()">🌙 Dark</button>
+<span class="badge sync" id="badgeDriveBackup">☁️ Backup</span>  <!-- TAMBAH INI -->
+<button class="badge" id="btnDark" onclick="toggleDark()">🌙 Dark</button>
     </div>
   </header>
 
@@ -504,6 +505,7 @@ let _isRestoring = false;   // <-- TAMBAH INI
 async function autoBackupToDrive(){
   clearTimeout(driveBackupTimer);
   driveBackupTimer = setTimeout(async ()=>{
+    setDriveBackupStatus("syncing");  // <-- TAMBAH
     try{
       const payload = JSON.stringify({
         savedAt: new Date().toISOString(),
@@ -517,6 +519,7 @@ async function autoBackupToDrive(){
       const json = await res.json();
       if(json.success){
         console.log("✅ Drive backup OK");
+        setDriveBackupStatus("synced");  // <-- TAMBAH
         driveBackupRetries = 0;
       }else{
         throw new Error(json.error || "Reject");
@@ -527,6 +530,7 @@ async function autoBackupToDrive(){
       if(driveBackupRetries < 3){
         setTimeout(autoBackupToDrive, 10000 * driveBackupRetries);
       }else{
+        setDriveBackupStatus("error");  // <-- TAMBAH
         toast("⚠️ Drive backup failed — check connection");
         driveBackupRetries = 0;
       }
@@ -599,6 +603,28 @@ function setSyncState(state){
   });
 }
 
+function setDriveBackupStatus(status){
+  const badges = [
+    document.getElementById("badgeDriveBackup"),
+    document.getElementById("badgeDriveBackup2")
+  ];
+  badges.forEach(b => {
+    if(!b) return;
+    b.classList.remove("offline", "syncing");
+    if(status === "synced"){
+      b.textContent = "☁️ Backup OK";
+    } else if(status === "syncing"){
+      b.textContent = "☁️ Backing up...";
+      b.classList.add("syncing");
+    } else if(status === "error"){
+      b.textContent = "☁️ Backup Failed";
+      b.classList.add("offline");
+    } else {
+      b.textContent = "☁️ Backup";
+    }
+  });
+}
+  
 (function(){
   const c=document.getElementById("splashTravelIcons");if(!c)return;
   const icons=["🧳","🎒","🗺️","🚗","🚢","🏔️","🏕️","🎡","🚁","🛶","⛱️","🗼","🏰","🌋","🏖️","🐫"];
