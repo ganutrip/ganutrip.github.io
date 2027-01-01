@@ -518,7 +518,7 @@ async function autoBackupToDrive(){
         body: payload
       });
       const json = await res.json();
-      if(json.success){
+      if(json.ok){
         console.log("✅ Drive backup OK");
         setDriveBackupStatus("synced");  // <-- TAMBAH
         driveBackupRetries = 0;
