@@ -499,6 +499,7 @@ const DRIVE_BACKUP_URL = "https://script.google.com/macros/s/AKfycby8tC-H901JU7J
 
 let driveBackupTimer = null;
 let driveBackupRetries = 0;
+let _isRestoring = false;   // <-- TAMBAH INI
 
 async function autoBackupToDrive(){
   clearTimeout(driveBackupTimer);
