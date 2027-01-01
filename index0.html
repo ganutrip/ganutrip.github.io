@@ -498,9 +498,9 @@ const PRESENCE = db.collection("presence");
 const DRIVE_BACKUP_URL = "https://script.google.com/macros/s/AKfycby8tC-H901JU7Ja_uBzK1Inm48m2FqWD49_Q6blNKY1RxrXaCXJUy4dDKopLJk5HZQa/exec";
 
 let driveBackupTimer = null;
-let _isRestoring = false;
+let driveBackupRetries = 0;
 
-function autoBackupToDrive(){
+async function autoBackupToDrive(){
   clearTimeout(driveBackupTimer);
   driveBackupTimer = setTimeout(async ()=>{
     try{
@@ -514,11 +514,21 @@ function autoBackupToDrive(){
         body: payload
       });
       const json = await res.json();
-      if(json.success) console.log("✅ Drive backup OK");
-      else console.warn("⚠️ Drive backup reject:", json.error);
+      if(json.success){
+        console.log("✅ Drive backup OK");
+        driveBackupRetries = 0;
+      }else{
+        throw new Error(json.error || "Reject");
+      }
     }catch(err){
-      console.warn("⚠️ Drive backup failed:", err);
-      setTimeout(autoBackupToDrive, 10000);
+      driveBackupRetries++;
+      console.warn(`⚠️ Drive backup failed (attempt ${driveBackupRetries}):`, err);
+      if(driveBackupRetries < 3){
+        setTimeout(autoBackupToDrive, 10000 * driveBackupRetries);
+      }else{
+        toast("⚠️ Drive backup failed — check connection");
+        driveBackupRetries = 0;
+      }
     }
   }, 3000);
 }
