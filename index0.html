@@ -1245,82 +1245,8 @@ function backupAll(){
   a.download="triptracker_backup_"+new Date().toISOString().slice(0,10)+".json";a.click();
   toast("💾 Backup saved");
 }
-function restoreAll(e){
-  const file = e.target.files[0];
-  if(!file) return;
 
-  const r = new FileReader();
-  r.onload = () => {
-    try{
-      let d = JSON.parse(r.result);
-
-      // Format 1: Drive backup { savedAt, data: { trips: [...] } }
-      if(d.data && d.data.trips) d = d.data;
-
-      // Format 2: Full backup { trips: [...] }
-      if(d.trips && Array.isArray(d.trips)){
-        confirmBox(
-          "Restore Backup",
-          "This will replace ALL current data. Continue?",
-          () => {
-            data.trips = d.trips;
-            data.deletedTrips = d.deletedTrips || [];
-            data.deletedPeserta = d.deletedPeserta || [];
-            data.deletedBulan = d.deletedBulan || [];
-
-            _isRestoring = true;
-            save();
-            setTimeout(() => { _isRestoring = false; }, 3000);
-
-            renderLanding();
-            toast("📥 All data restored");
-          }
-        );
-        e.target.value = "";
-        return;
-      }
-
-      // Format 3: Single trip { id, nama, peserta, bulan, ... }
-      if(d.id && d.nama && Array.isArray(d.peserta) && Array.isArray(d.bulan)){
-        const tripName = d.nama;
-        confirmBox(
-          "Restore Single Trip",
-          `Add trip "${tripName}" to your list?\n\n(This will NOT delete existing trips)`,
-          () => {
-            let newId = d.id;
-            if(data.trips.some(t => t.id === newId)){
-              newId = newId + "_" + Date.now();
-            }
-            const newTrip = {
-              id: newId,
-              nama: d.nama,
-              tarikh: d.tarikh || "",
-              deadline: d.deadline || "",
-              kadar: d.kadar || {Dewasa: 30, Kanak2: 20},
-              status: d.status || "aktif",
-              bulan: d.bulan,
-              peserta: d.peserta,
-              notes: d.notes || [],
-              itinerary: d.itinerary || []
-            };
-            data.trips.push(newTrip);
-
-            _isRestoring = true;
-            save();
-            setTimeout(() => { _isRestoring = false; }, 3000);
-
-            renderLanding();
-            toast(`📥 Trip "${tripName}" restored`);
-          }
-        );
-        e.target.value = "";
-        return;
-      }
-
-      throw new Error("Format tidak sah");
-
-    }catch(err){
-function restoreAll(e){
+        function restoreAll(e){
   const file = e.target.files[0];
   if(!file) return;
 
