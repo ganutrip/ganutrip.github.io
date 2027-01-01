@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>🌴 Trip Tracker · Cousins</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffb703">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1410">
+<link rel="apple-touch-icon" href="icons/icons-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trip Tracker">
+<link rel="stylesheet" href="ios.css">
+<link rel="stylesheet" href="notes.css">
+<style>
+:root{
+  --sun:#ffb703; --sun-dark:#fb8500; --sea:#219ebc; --sea-dark:#023047;
+  --leaf:#2a9d8f; --coral:#ef476f; --sand:#fff8e7; --sand-dark:#ffe8c2;
+  --cream:#fffdf7; --text:#3d2c1e; --muted:#8a7563;
+  --card:#ffffff; --border:#f2e3c9;
+  --shadow:0 8px 24px rgba(180,140,80,.14);
+  --shadow-hover:0 14px 34px rgba(180,140,80,.22);
+  --radius:22px;
+
+  --ios-blue:#0A84FF;
+  --ios-red:#FF3B30;
+  --ios-green:#30D158;
+  --ios-orange:#FF9F0A;
+  --ios-purple:#BF5AF2;
+  --ios-teal:#5AC8FA;
+  --ios-gray:#8E8E93;
+  --ios-bg:rgba(242,242,247,.82);
+  --ios-card:rgba(255,255,255,.78);
+  --ios-border:rgba(60,60,67,.12);
+  --ios-blur:blur(20px);
+  --ios-spring:cubic-bezier(.34,1.56,.64,1);
+}
+body.dark{
+  --sand:#1a1410; --sand-dark:#2a211a; --cream:#12100d; --text:#f5ead9;
+  --muted:#b8a48e; --card:#1e1813; --border:#33281e;
+  --shadow:0 8px 24px rgba(0,0,0,.4);
+  --shadow-hover:0 14px 34px rgba(0,0,0,.5);
+  --ios-bg:rgba(28,28,30,.85);
+  --ios-card:rgba(44,44,46,.78);
+  --ios-border:rgba(255,255,255,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, #fff3d6 0%, transparent 40%),
+    radial-gradient(circle at 88% 92%, #d9f2ee 0%, transparent 40%),
+    linear-gradient(180deg,var(--sand) 0%,var(--cream) 100%);
+  color:var(--text); padding:14px; min-height:100vh;
+  position:relative; overflow-x:hidden;
+  transition:background .3s,color .3s;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+}
+body.dark{
+  background:
+    radial-gradient(circle at 12% 8%, #2a211a 0%, transparent 40%),
+    radial-gradient(circle at 88% 92%, #16302c 0%, transparent 40%),
+    linear-gradient(180deg,#12100d 0%,#1a1410 100%);
+}
+.tab.active{
+  background:linear-gradient(135deg,var(--sun),var(--sun-dark));
+  color:#fff;
+  border-color:transparent;
+}
+.travel-bg,.ocean-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.travel-icon,.fish{position:absolute;opacity:.22;animation:travelFloat linear infinite;}
+@keyframes travelFloat{
+  0%{transform:translateX(-10vw) translateY(0) rotate(0);}
+  50%{transform:translateX(50vw) translateY(-30px) rotate(180deg);}
+  100%{transform:translateX(110vw) translateY(0) rotate(360deg);}
+}
+.travel-icon.rev,.fish.rev{animation-name:travelFloatRev;}
+@keyframes travelFloatRev{
+  0%{transform:translateX(110vw) scaleX(-1) rotate(0);}
+  100%{transform:translateX(-10vw) scaleX(-1) rotate(360deg);}
+}
+.bubble{position:absolute;bottom:-20px;border-radius:50%;background:rgba(255,255,255,.5);border:1px solid rgba(33,158,188,.35);animation:rise linear infinite;}
+@keyframes rise{0%{transform:translateY(0);opacity:0;}10%{opacity:.6;}100%{transform:translateY(-105vh) translateX(30px);opacity:0;}}
+.wrap{max-width:1200px;margin:0 auto;position:relative;z-index:1;}
+header{
+  background:linear-gradient(135deg,var(--sun) 0%,var(--sun-dark) 45%,var(--coral) 100%);
+  color:#fff; padding:22px 22px 26px;
+  border-radius:28px 28px 70px 28px;
+  box-shadow:var(--shadow);
+  position:relative; overflow:hidden;
+}
+header::after{content:"";position:absolute;bottom:-40px;left:0;right:0;height:80px;background:radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.35), transparent 70%);}
+header h1{font-size:1.5rem;letter-spacing:.3px;color:#fff;font-weight:800;}
+header p{opacity:.95;margin-top:4px;font-size:.85rem;color:#fff;}
+.sun-deco{position:absolute;right:-14px;top:4px;font-size:70px;animation:sunSpin 12s linear infinite;opacity:.9;}
+@keyframes sunSpin{to{transform:rotate(360deg);}}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.badge{background:rgba(255,255,255,.24);padding:5px 13px;border-radius:30px;font-size:.75rem;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.35);color:#fff;transition:.2s;font-weight:600;}
+.badge.sync{background:rgba(42,157,143,.7);}
+.badge.sync.offline{background:rgba(239,71,111,.75);}
+.badge.sync.syncing{background:rgba(255,183,3,.8);}
+.badge.online{background:rgba(48,209,88,.85);display:inline-flex;align-items:center;gap:6px;}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 0 0 rgba(124,255,178,.7);animation:pulseDot 1.8s infinite;}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(124,255,178,.7);}70%{box-shadow:0 0 0 8px rgba(124,255,178,0);}100%{box-shadow:0 0 0 0 rgba(124,255,178,0);}}
+button.badge{cursor:pointer;font-family:inherit;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0;}
+.card{background:var(--card);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);border-left:5px solid var(--ios-blue);transition:.2s;}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);}
+.card .label{font-size:.68rem;text-transform:uppercase;letter-spacing:.8px;opacity:.65;font-weight:700;}
+.card .value{font-size:1.3rem;font-weight:800;margin-top:3px;color:var(--sea-dark);}
+.card.reef{border-left-color:var(--sun);}
+.card.coral{border-left-color:var(--coral);}
+.card.green{border-left-color:var(--leaf);}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center;}
+.search{flex:1;min-width:150px;padding:10px 14px;border-radius:16px;border:2px solid var(--border);font-size:.82rem;background:var(--card);color:var(--text);font-family:inherit;}
+.search:focus{outline:none;border-color:var(--ios-blue);}
+.section-title{font-size:1.02rem;margin:18px 0 8px;display:flex;align-items:center;gap:7px;font-weight:800;}
+.info-box{background:var(--sand-dark);border-left:5px solid var(--ios-blue);padding:10px 14px;border-radius:14px;font-size:.76rem;margin-bottom:12px;line-height:1.55;}
+.table-wrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow);background:var(--card);}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:.77rem;line-height:1.15;background:var(--card);}
+thead th{background:linear-gradient(135deg,var(--sea),var(--sea-dark));color:#fff;padding:8px 4px;font-weight:700;position:sticky;top:0;white-space:nowrap;vertical-align:middle;font-size:.75rem;}
+thead th.bulan{background:linear-gradient(135deg,var(--sun-dark),var(--coral));padding:8px 3px;position:relative;}
+tbody td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--border);}
+tbody tr:nth-child(even){background:rgba(255,248,231,.5);}
+body.dark tbody tr:nth-child(even){background:rgba(255,255,255,.03);}
+tbody tr:hover{background:var(--sand-dark);}
+td.name{text-align:left;font-weight:700;white-space:nowrap;padding-left:10px;font-size:.79rem;}
+.tag{font-size:.63rem;padding:2px 7px;border-radius:14px;font-weight:700;}
+.tag.dewasa{background:#d9f2ee;color:#1b6d63;}
+.tag.kanak{background:#fff0c2;color:#a86b00;}
+.money{font-weight:700;color:var(--sea-dark);font-size:.77rem;}
+.baki{color:var(--coral);font-weight:800;}
+.lunas{color:var(--leaf);font-weight:800;}
+.status{font-size:1rem;cursor:pointer;user-select:none;padding:5px 2px;transition:all .15s;position:relative;border-radius:6px;}
+.status:hover{background:var(--sand-dark) !important;}
+.status.selected{background:#fff0c2 !important;box-shadow:inset 0 0 0 2px var(--sun-dark);animation:blink .8s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.6;}}
+.status.pop{animation:pop .3s ease;}
+@keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.4);}100%{transform:scale(1);}}
+.del,.edit{background:none;border:none;cursor:pointer;font-size:.85rem;opacity:.55;margin:0;padding:3px;border-radius:6px;transition:.15s;}
+.del:hover,.edit:hover{opacity:1;}
+.del.armed{background:#ffd6dd;opacity:1;}
+.edit.armed{background:#fff0c2;opacity:1;}
+tfoot td{background:var(--sand-dark);font-weight:800;padding:6px 4px;border-top:2px solid var(--sun);font-size:.77rem;color:var(--text);}
+.legend{margin-top:10px;font-size:.73rem;opacity:.75;line-height:1.7;}
+.legend span{margin-right:12px;}
+footer{text-align:center;margin:26px 0 10px;font-size:.77rem;opacity:.65;}
+.wave{font-size:1.35rem;letter-spacing:5px;color:var(--ios-orange);animation:waveMove 3s ease-in-out infinite;}
+@keyframes waveMove{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.modal{display:none;position:fixed;inset:0;background:rgba(30,20,10,.55);z-index:99;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px);}
+.modal.show{display:flex;animation:fadeIn .2s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-box h3{margin-bottom:14px;color:var(--sea-dark);font-size:1.02rem;font-weight:800;}
+.modal-box label{display:block;font-size:.79rem;margin:9px 0 4px;font-weight:700;}
+.modal-box input,.modal-box select{width:100%;padding:9px;border:2px solid var(--border);border-radius:12px;font-size:.85rem;font-family:inherit;background:var(--card);color:var(--text);}
+.modal-box input:focus,.modal-box select:focus{outline:none;border-color:var(--ios-blue);}
+.modal-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap;}
+.modal-actions .btn{flex:1;justify-content:center;min-width:80px;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--sea-dark);color:#fff;padding:11px 22px;border-radius:30px;font-size:.81rem;box-shadow:0 10px 28px rgba(0,0,0,.28);transition:.35s;z-index:1000;max-width:90vw;text-align:center;font-weight:600;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.tabs{display:flex;gap:7px;margin:16px 0;}
+.tab{padding:9px 14px;border-radius:16px;border:2px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:.79rem;font-weight:700;transition:.2s;font-family:inherit;display:inline-flex;align-items:center;gap:5px;}
+.trip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px;margin-top:14px;}
+.trip-card{background:var(--card);border-radius:var(--radius);padding:18px;cursor:pointer;box-shadow:var(--shadow);transition:.2s;border-top:6px solid var(--sun);position:relative;overflow:hidden;color:var(--text);}
+.trip-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover);}
+.trip-card.archived{opacity:.75;border-top-color:#b8a48e;filter:grayscale(.35);}
+.trip-card h3{font-size:1.07rem;margin-bottom:7px;color:var(--sea-dark);display:flex;align-items:center;gap:7px;padding-right:40px;font-weight:800;}
+.trip-card .meta{font-size:.77rem;opacity:.75;margin-bottom:11px;line-height:1.55;}
+.progress{background:var(--border);border-radius:20px;height:12px;overflow:hidden;margin:9px 0;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--leaf),var(--sun));border-radius:20px;transition:width .5s;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.62rem;font-weight:800;min-width:26px;}
+.trip-stats{display:flex;gap:8px;flex-wrap:wrap;font-size:.73rem;margin-top:7px;}
+.trip-stats span{background:var(--sand-dark);padding:4px 9px;border-radius:11px;color:var(--text);font-weight:700;}
+.countdown{background:#fff0c2;color:#a86b00;padding:5px 11px;border-radius:11px;font-size:.73rem;display:inline-block;margin-top:7px;font-weight:700;}
+.countdown.urgent{background:#ffd6dd;color:#b00030;}
+body.dark .countdown{background:#3a2f00;color:#ffd166;}
+body.dark .countdown.urgent{background:#3a0000;color:#ffb4b4;}
+.trip-actions{position:absolute;top:12px;right:12px;display:flex;gap:4px;}
+.btn-delete-trip{background:rgba(239,71,111,.12);color:var(--coral);border:none;padding:6px 12px;border-radius:14px;font-size:.72rem;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit;backdrop-filter:blur(8px);}
+.btn-delete-trip:hover{background:rgba(255,59,48,.22);transform:scale(1.04);}
+.btn-delete-trip:active{transform:scale(.96);}
+.trash-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;}
+.trash-item{background:var(--sand-dark);border-radius:14px;padding:11px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-left:5px solid var(--ios-red);}
+.trash-item .info{flex:1;min-width:0;}
+.trash-item .info b{display:block;font-size:.89rem;margin-bottom:2px;word-break:break-word;}
+.trash-item .info small{font-size:.71rem;opacity:.7;}
+.trash-item .actions{display:flex;gap:6px;flex-shrink:0;}
+.loading-overlay{position:fixed;inset:0;background:rgba(30,20,10,.85);color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:200;font-size:1.1rem;gap:16px;text-align:center;padding:20px;}
+.loading-overlay.hide{display:none;}
+.spinner{font-size:3rem;animation:spin 1.5s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#splashScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,var(--sun) 0%,var(--sun-dark) 50%,var(--coral) 100%);display:flex;align-items:center;justify-content:center;transition:opacity .5s ease,visibility .5s ease;color:#fff;overflow:hidden;}
+#splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.splash-travel-icon{position:absolute;font-size:2rem;opacity:.35;animation:floatTravel linear infinite;pointer-events:none;}
+@keyframes floatTravel{0%{transform:translateY(0);}50%{transform:translateY(-18px);}100%{transform:translateY(0);}}
+.splash-plane{position:absolute;font-size:2.5rem;top:15%;left:-60px;animation:flyPlane 7s linear infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3));}
+@keyframes flyPlane{0%{left:-60px;transform:translateY(0) rotate(0);}50%{transform:translateY(-15px) rotate(-5deg);}100%{left:calc(100% + 60px);transform:translateY(0) rotate(0);}}
+.splash-boat{position:absolute;bottom:18%;left:-80px;font-size:2.2rem;animation:boatSail 9s linear infinite;}
+@keyframes boatSail{0%{left:-80px;transform:rotate(-3deg);}50%{transform:rotate(3deg);}100%{left:calc(100% + 80px);transform:rotate(-3deg);}}
+.splash-luggage{position:absolute;bottom:10%;right:10%;font-size:2rem;animation:luggageSpin 3s ease-in-out infinite;}
+@keyframes luggageSpin{0%,100%{transform:rotate(-8deg) translateY(0);}50%{transform:rotate(8deg) translateY(-8px);}}
+.splash-content{text-align:center;position:relative;z-index:2;animation:slideUpSplash .8s ease;padding:20px;}
+@keyframes slideUpSplash{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.splash-icon{font-size:5rem;animation:bob 2s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4));}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-12px) rotate(3deg);}}
+.splash-title{font-size:1.9rem;font-weight:900;margin-top:14px;letter-spacing:1px;text-shadow:0 3px 12px rgba(0,0,0,.4);}
+.splash-sub{font-size:.85rem;opacity:.92;margin-top:4px;letter-spacing:3px;text-transform:uppercase;font-weight:700;}
+.splash-destinations{font-size:1.4rem;letter-spacing:6px;margin-top:18px;animation:destGlow 3s ease-in-out infinite;}
+@keyframes destGlow{0%,100%{opacity:.7;}50%{opacity:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.8));}}
+.splash-tagline{font-size:.75rem;opacity:.8;margin-top:12px;letter-spacing:1px;font-style:italic;}
+.splash-loader{width:44px;height:44px;margin:24px auto 0;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .9s linear infinite;}
+.btn{
+  border-radius:12px; padding:11px 18px; font-size:.85rem; font-weight:700;
+  transition:transform .15s var(--ios-spring), background .15s, opacity .15s;
+  -webkit-tap-highlight-color:transparent; border:none; cursor:pointer; font-family:inherit;
+}
+.btn:active{transform:scale(.95); opacity:.85;}
+.btn-sun{background:linear-gradient(135deg,var(--sun),var(--sun-dark)); color:#fff;}
+.btn-green{background:linear-gradient(135deg,var(--leaf),#1b6d63); color:#fff;}
+.btn-sand{background:var(--sand-dark); color:var(--text);}
+.btn-danger{background:linear-gradient(135deg,var(--coral),#b00030); color:#fff;}
+.btn-primary{background:linear-gradient(135deg,var(--sea),var(--sea-dark)); color:#fff;}
+.btn-sm{padding:6px 12px; font-size:.75rem; border-radius:10px;}
+@media print{
+  body{background:#fff;padding:0;}
+  .travel-bg,.ocean-bg,.toolbar,header::after,.sun-deco,footer,.legend,.del,.edit,.info-box,.tabs,#btnDark,.badge.sync,.trip-actions{display:none !important;}
+  header{background:#0A84FF !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:0;padding:12px;}
+  .cards{grid-template-columns:repeat(4,1fr);}
+  .table-wrap{box-shadow:none;overflow:visible;}
+  table{min-width:0;font-size:.6rem;}
+  thead th{position:static;}
+  tbody td{padding:2px 2px;}
+  .status{cursor:default;font-size:.75rem;}
+  .status.selected{background:transparent !important;box-shadow:none;animation:none;}
+}
+@media (hover: none){
+  .card:hover, .trip-card:hover, .btn:hover{transform:none; box-shadow:var(--shadow);}
+}
+</style>
+</head>
+<body>
+
+<div id="splashScreen">
+  <div class="splash-plane">✈️</div>
+  <div class="splash-boat">🚢</div>
+  <div class="splash-luggage">🧳</div>
+  <div id="splashTravelIcons"></div>
+  <div class="splash-content">
+    <div class="splash-icon">🌴</div>
+    <div class="splash-title">Trip Tracker</div>
+    <div class="splash-sub">Cousins Edition</div>
+    <div class="splash-destinations">🏝️ ⛰️ 🏕️ 🚢 ✈️</div>
+    <div class="splash-tagline">"Every trip starts with a little saving"</div>
+    <div class="splash-loader"></div>
+  </div>
+</div>
+
+<div class="travel-bg" id="travelBg"></div>
+<div class="ocean-bg" id="oceanBg"></div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner">🌊</div>
+  <div>Sambung ke cloud... sebentar ya</div>
+</div>
+
+<div class="wrap" id="landingPage" style="display:none;">
+  <header>
+    <div class="sun-deco">☀️</div>
+    <h1>🌴 Trip Tracker · Cousins</h1>
+    <p>✈️ 🧳 🚢 🏔️ Kumpul duit, jalan-jalan — simple je!</p>
+    <div class="badges">
+      <span class="badge" id="badgeTotalTrip">📋 0 Trip</span>
+      <span class="badge" id="badgeAktif">🟢 0 Aktif</span>
+      <span class="badge" id="badgeArkib">📦 0 Arkib</span>
+      <span class="badge online" id="badgeOnlineLanding"><span class="online-dot"></span> <span id="onlineCountLanding">0</span> online</span>
+      <span class="badge sync" id="badgeSync">🟡 Connecting...</span>
+      <button class="badge" id="btnDark" onclick="toggleDark()">🌙 Dark</button>
+    </div>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="label">Total Collected</div><div class="value" id="grandKutipan">RM0</div></div>
+    <div class="card reef"><div class="label">Target</div><div class="value" id="grandSasaran">RM0</div></div>
+    <div class="card coral"><div class="label">Balance</div><div class="value" id="grandBaki" style="color:#FF3B30">RM0</div></div>
+    <div class="card green"><div class="label">% Done</div><div class="value" id="grandPercent">0%</div></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-sun" onclick="bukaModalTrip()">➕ New Trip</button>
+    <button class="btn btn-green" onclick="backupAll()">💾 Backup</button>
+    <button class="btn btn-sand" onclick="document.getElementById('restoreAllFile').click()">📥 Restore</button>
+    <input type="file" id="restoreAllFile" accept=".json" style="display:none" onchange="restoreAll(event)">
+    <button class="btn btn-sand" onclick="muatDariBackupSetempat()">📦 Local Backup</button>
+    <button class="btn btn-danger" onclick="bukaTongSampah()">🗑️ Trash</button>
+    <button class="btn btn-green" id="btnInstall" onclick="installPwa()" style="display:none;">📲 Install</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="aktif" onclick="tukarTab('aktif')">🟢 Active</div>
+    <div class="tab" data-tab="arkib" onclick="tukarTab('arkib')">📦 Archive</div>
+  </div>
+
+  <div class="trip-grid" id="tripGrid"></div>
+
+  <footer>
+    <div class="wave">✈️ 🧳 🚢 🏔️ 🏕️ 🗺️ 🎒 🌴</div>
+    <p>Trip Tracker · Every trip has a story 💛</p>
+  </footer>
+</div>
+
+<div class="wrap" id="tripPage" style="display:none;">
+  <header>
+    <div class="sun-deco">☀️</div>
+    <h1 id="tripTitle">🏝️ Trip</h1>
+    <p id="tripSubtitle">Monthly saving record</p>
+    <div class="badges">
+      <span class="badge" id="badgeKadar">👨 RM30 · 🧒 RM20</span>
+      <span class="badge" id="badgeBulan">📅 0 Bulan</span>
+      <span class="badge" id="badgeCountdown">⏳ -</span>
+      <span class="badge online" id="badgeOnlineTrip"><span class="online-dot"></span> <span id="onlineCountTrip">0</span> online</span>
+      <span class="badge sync" id="badgeSync2">🟡</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn btn-sand" onclick="balikLanding()">🏠 Home</button>
+    <button class="btn btn-sun" onclick="bukaModalEditTrip()">⚙️ Edit Trip</button>
+    <button class="btn btn-primary" onclick="bukaModalNama()">➕ Add Member</button>
+    <button class="btn btn-sun" onclick="bukaModalBulan()">➕ Add Month</button>
+    <button class="btn btn-green" onclick="exportCSV()">📤 CSV</button>
+    <button class="btn btn-sand" onclick="backupTrip()">💾 Backup</button>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="label">Collected</div><div class="value" id="totalKutipan">RM0</div></div>
+    <div class="card reef"><div class="label">Target</div><div class="value" id="sasaran">RM0</div></div>
+    <div class="card coral"><div class="label">Balance</div><div class="value" id="bakiSemua" style="color:#FF3B30">RM0</div></div>
+    <div class="card green"><div class="label">Members</div><div class="value" id="bilPeserta">0</div></div>
+  </div>
+
+  <div class="info-box">
+    ✏️ <b>Change status:</b> Tap once → yellow. Tap again → ✅ → ⚠️ → ❌.<br>
+    ✏️ <b>Edit member:</b> Tap ✏️ once → yellow, tap again → edit.<br>
+    🗑️ <b>Delete:</b> Tap 🗑️ once → red, tap again → Trash.
+  </div>
+
+  <div class="toolbar">
+    <input class="search" id="cari" placeholder="🔍 Cari nama..." oninput="renderTrip()">
+  </div>
+
+  <div class="notes-panel" id="notesPanel" style="display:block;">
+    <div class="notes-header">
+      <h3>📝 Notes & Itinerary</h3>
+      <div class="notes-tabs">
+        <button class="notes-tab active" data-tab="notes" onclick="tukarNotesTab('notes')">📋 Notes</button>
+        <button class="notes-tab" data-tab="itinerary" onclick="tukarNotesTab('itinerary')">🗓️ Itinerary</button>
+      </div>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </div>
+
+  <div class="section-title">📊 Saving Records</div>
+  <div class="table-wrap">
+    <table id="jadual">
+      <thead></thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
+  </div>
+
+  <div class="legend">
+    <span>✅ Paid</span>
+    <span>⚠️ Partial</span>
+    <span>❌ Unpaid</span>
+    <span>🟡 Selected</span>
+  </div>
+
+  <footer>
+    <div class="wave">✈️ 🧳 🚢 🏔️ 🏕️ 🗺️ 🎒 🌴</div>
+    <p id="tripFooter">Trip Tracker · Cloud Sync</p>
+  </footer>
+</div>
+
+<div class="modal" id="modalTrip">
+  <div class="modal-box">
+    <h3 id="modalTripTitle">➕ New Trip</h3>
+    <label>Trip Name</label>
+    <input id="inputTripNama" placeholder="Contoh: Trip Pulau Tioman 2028" autocomplete="off">
+    <label>Date / Description</label>
+    <input id="inputTripTarikh" placeholder="Contoh: Jun 2028" autocomplete="off">
+    <label>Deadline (optional)</label>
+    <input id="inputTripDeadline" type="date">
+    <label>Adult Rate (RM/month)</label>
+    <input id="inputKadarDewasa" type="number" value="30" min="1">
+    <label>Kids Rate (RM/month)</label>
+    <input id="inputKadarKanak" type="number" value="20" min="1">
+    <label>Copy Members From (optional)</label>
+    <select id="inputSalinDari"><option value="">— None —</option></select>
+    <label>Status</label>
+    <select id="inputStatus">
+      <option value="aktif">🟢 Active</option>
+      <option value="arkib">📦 Archive</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn btn-sand" onclick="tutupModal('modalTrip')">Cancel</button>
+      <button class="btn btn-sun" onclick="simpanTrip()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalNama">
+  <div class="modal-box">
+    <h3 id="modalNamaTitle">➕ Add Member</h3>
+    <label>Name</label>
+    <input id="inputNama" placeholder="Contoh: Ahmad" autocomplete="off">
+    <label>Category</label>
+    <select id="inputJenis">
+      <option value="Dewasa">Adult</option>
+      <option value="Kanak2">Kids</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn btn-sand" onclick="tutupModal('modalNama')">Cancel</button>
+      <button class="btn btn-sun" onclick="simpanNama()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalBulan">
+  <div class="modal-box">
+    <h3>➕ Add Month</h3>
+    <label>Month Name</label>
+    <input id="inputBulan" placeholder="Contoh: Mei" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn btn-sand" onclick="tutupModal('modalBulan')">Cancel</button>
+      <button class="btn btn-sun" onclick="simpanBulan()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalTongSampah">
+  <div class="modal-box" style="max-width:600px;">
+    <h3>🗑️ Trash</h3>
+    <p style="font-size:.81rem;opacity:.75;line-height:1.5;">Deleted items. Restore or delete permanently.</p>
+    <div class="trash-list" id="trashList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-sand" onclick="tutupModal('modalTongSampah')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalConfirm">
+  <div class="modal-box">
+    <h3 id="confirmTitle">Confirm</h3>
+    <p id="confirmMsg" style="font-size:.87rem;line-height:1.45;"></p>
+    <div class="modal-actions">
+      <button class="btn btn-sand" onclick="tutupModal('modalConfirm')">Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn">Yes</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalDeleteTrip">
+  <div class="modal-box" style="max-width:440px;">
+    <h3>⚠️ Delete Trip?</h3>
+    <p id="deleteTripMsg" style="font-size:.86rem;line-height:1.5;margin-bottom:10px;"></p>
+    <p style="font-size:.8rem;opacity:.75;margin-bottom:6px;">Type the trip name to confirm:</p>
+    <input id="deleteTripInput" placeholder="Type trip name..." autocomplete="off" style="width:100%;padding:10px;border-radius:12px;border:2px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;">
+    <div class="modal-actions">
+      <button class="btn btn-sand" onclick="tutupModal('modalDeleteTrip')">Cancel</button>
+      <button class="btn btn-danger" id="deleteTripConfirmBtn" disabled onclick="confirmDeleteTrip()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyC5XeI2NHUvgot-bI0ODAsX4cbyGX0MO-s",
+  authDomain: "world-a1516.firebaseapp.com",
+  projectId: "world-a1516",
+  storageBucket: "world-a1516.firebasestorage.app",
+  messagingSenderId: "759112607367",
+  appId: "1:759112607367:web:b4e02025d896fe62fe7a22",
+  measurementId: "G-6GCFPLZD76"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const DOC_REF = db.collection("triptracker").doc("main");
+const PRESENCE = db.collection("presence");
+
+const DRIVE_BACKUP_URL = "https://script.google.com/macros/s/AKfycby8tC-H901JU7Ja_uBzK1Inm48m2FqWD49_Q6blNKY1RxrXaCXJUy4dDKopLJk5HZQa/exec";
+
+let driveBackupTimer = null;
+let _isRestoring = false;
+
+function autoBackupToDrive(){
+  clearTimeout(driveBackupTimer);
+  driveBackupTimer = setTimeout(async ()=>{
+    try{
+      const payload = JSON.stringify({
+        savedAt: new Date().toISOString(),
+        data: data
+      });
+      const res = await fetch(DRIVE_BACKUP_URL, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain"},
+        body: payload
+      });
+      const json = await res.json();
+      if(json.success) console.log("✅ Drive backup OK");
+      else console.warn("⚠️ Drive backup reject:", json.error);
+    }catch(err){
+      console.warn("⚠️ Drive backup failed:", err);
+      setTimeout(autoBackupToDrive, 10000);
+    }
+  }, 3000);
+}
+
+window.addEventListener("beforeunload", () => {
+  if(driveBackupTimer){
+    clearTimeout(driveBackupTimer);
+    navigator.sendBeacon(DRIVE_BACKUP_URL, JSON.stringify({
+      savedAt: new Date().toISOString(),
+      data: data
+    }));
+  }
+});
+
+const SESSION_ID = (crypto.randomUUID ? crypto.randomUUID() : "s_"+Date.now()+"_"+Math.random().toString(36).slice(2));
+const PRESENCE_HEARTBEAT = 15000;
+const PRESENCE_TIMEOUT = 30000;
+let presenceRef = null;
+let presenceTimer = null;
+
+function startPresence(){
+  presenceRef = PRESENCE.doc(SESSION_ID);
+  const write = ()=>{
+    presenceRef.set({
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+      ua: navigator.userAgent.slice(0,80)
+    }).catch(()=>{});
+  };
+  write();
+  presenceTimer = setInterval(write, PRESENCE_HEARTBEAT);
+  PRESENCE.onSnapshot(snap=>{
+    const now = Date.now();
+    let count = 0;
+    snap.forEach(d=>{
+      const t = d.data().lastSeen;
+      if(t && t.toDate){ if(now - t.toDate().getTime() < PRESENCE_TIMEOUT) count++; }
+    });
+    const l = document.getElementById("onlineCountLanding");
+    const tr = document.getElementById("onlineCountTrip");
+    if(l) l.textContent = count;
+    if(tr) tr.textContent = count;
+  });
+}
+function stopPresence(){
+  clearInterval(presenceTimer);
+  if(presenceRef) presenceRef.delete().catch(()=>{});
+}
+window.addEventListener("beforeunload", stopPresence);
+window.addEventListener("pagehide", stopPresence);
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState==="visible" && presenceRef){
+    presenceRef.set({lastSeen: firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+  }
+});
+
+let syncState="connecting";
+function setSyncState(state){
+  syncState=state;
+  const badges=[document.getElementById("badgeSync"),document.getElementById("badgeSync2")];
+  badges.forEach(b=>{
+    if(!b)return;
+    b.classList.remove("offline","syncing");
+    if(state==="synced"){b.textContent="🟢 Synced";}
+    else if(state==="syncing"){b.textContent="🟡 Saving...";b.classList.add("syncing");}
+    else if(state==="error"){b.textContent="🔴 Offline";b.classList.add("offline");}
+    else{b.textContent="🟡 Connecting...";b.classList.add("syncing");}
+  });
+}
+
+(function(){
+  const c=document.getElementById("splashTravelIcons");if(!c)return;
+  const icons=["🧳","🎒","🗺️","🚗","🚢","🏔️","🏕️","🎡","🚁","🛶","⛱️","🗼","🏰","🌋","🏖️","🐫"];
+  for(let i=0;i<12;i++){
+    const el=document.createElement("div");
+    el.className="splash-travel-icon";
+    el.textContent=icons[Math.floor(Math.random()*icons.length)];
+    el.style.left=(Math.random()*95)+"%";
+    el.style.top=(Math.random()*95)+"%";
+    el.style.fontSize=(1.3+Math.random()*1.5)+"rem";
+    el.style.animationDuration=(4+Math.random()*5)+"s";
+    el.style.animationDelay=(-Math.random()*5)+"s";
+    c.appendChild(el);
+  }
+})();
+
+(function(){
+  const bg=document.getElementById("travelBg");if(!bg)return;
+  const icons=["✈️","🧳","🚢","🏔️","🏕️","🗺️","🎒","🚗","🌴","🏖️","🐫","🚁","⛱️","🏝️","🌋","🗼"];
+  for(let i=0;i<14;i++){
+    const el=document.createElement("div");
+    el.className="travel-icon"+(Math.random()>0.5?" rev":"");
+    el.textContent=icons[Math.floor(Math.random()*icons.length)];
+    el.style.top=(Math.random()*90)+"vh";
+    el.style.fontSize=(1+Math.random()*1.2)+"rem";
+    el.style.animationDuration=(20+Math.random()*25)+"s";
+    el.style.animationDelay=(-Math.random()*30)+"s";
+    el.style.opacity=(0.12+Math.random()*0.18);
+    bg.appendChild(el);
+  }
+  const ob=document.getElementById("oceanBg");
+  if(ob){
+    const fish=["🐠","🐟","🐡","🦈","🐬","🐢","🦐","🐙"];
+    for(let i=0;i<8;i++){
+      const f=document.createElement("div");
+      f.className="fish"+(Math.random()>0.5?" rev":"");
+      f.textContent=fish[Math.floor(Math.random()*fish.length)];
+      f.style.top=(Math.random()*90)+"vh";
+      f.style.fontSize=(1+Math.random()*1.4)+"rem";
+      f.style.animationDuration=(18+Math.random()*22)+"s";
+      f.style.animationDelay=(-Math.random()*30)+"s";
+      f.style.opacity=(0.13+Math.random()*0.18);
+      ob.appendChild(f);
+    }
+    for(let i=0;i<12;i++){
+      const b=document.createElement("div");
+      b.className="bubble";
+      const s=5+Math.random()*12;
+      b.style.width=s+"px";b.style.height=s+"px";
+      b.style.left=(Math.random()*100)+"vw";
+      b.style.animationDuration=(8+Math.random()*10)+"s";
+      b.style.animationDelay=(-Math.random()*15)+"s";
+      ob.appendChild(b);
+    }
+  }
+})();
+
+(function(){
+  const splash=document.getElementById("splashScreen");if(!splash)return;
+  const KEY="triptracker_splash_shown";
+  if(sessionStorage.getItem(KEY)==="1"){splash.remove();return;}
+  sessionStorage.setItem(KEY,"1");
+  const HIDE_DELAY=2200;
+  function hide(){
+    splash.classList.add("hide");
+    setTimeout(()=>{if(splash.parentNode)splash.remove();},600);
+  }
+  window.addEventListener("load",()=>{
+    const elapsed=performance.now();
+    const wait=Math.max(0,HIDE_DELAY-elapsed);
+    setTimeout(()=>{
+      const overlay=document.getElementById("loadingOverlay");
+      if(overlay && !overlay.classList.contains("hide")){
+        const check=setInterval(()=>{
+          if(overlay.classList.contains("hide")){clearInterval(check);hide();}
+        },100);
+        setTimeout(()=>{clearInterval(check);hide();},6000);
+      }else hide();
+    },wait);
+  });
+  setTimeout(()=>{if(document.body.contains(splash)&&!splash.classList.contains("hide"))hide();},10000);
+})();
+
+function toggleDark(){
+  document.body.classList.toggle("dark");
+  const isDark=document.body.classList.contains("dark");
+  localStorage.setItem("triptracker_dark",isDark?"1":"0");
+  document.getElementById("btnDark").textContent=isDark?"☀️ Light":"🌙 Dark";
+}
+if(localStorage.getItem("triptracker_dark")==="1"){
+  document.body.classList.add("dark");
+  document.addEventListener("DOMContentLoaded",()=>{
+    const b=document.getElementById("btnDark");
+    if(b)b.textContent="☀️ Light";
+  });
+}
+
+const DEFAULT_TRIPS=[{
+  id:"redang2027",nama:"Trip Pulau Redang 2027",
+  tarikh:"Jul 2026 – Apr 2027",deadline:"2027-04-15",
+  kadar:{Dewasa:30,Kanak2:20},status:"aktif",
+  bulan:["Jul","Ogo","Sep","Okt","Nov","Dis","Jan","Feb","Mac","Apr"],
+  peserta:[
+    {nama:"Dilla",jenis:"Dewasa",bayar:[1,1,1,0,0,0,0,0,0,0]},
+    {nama:"Pikah",jenis:"Dewasa",bayar:[1,1,1,0,0,0,0,0,0,0]},
+    {nama:"Amir",jenis:"Dewasa",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Tirah",jenis:"Dewasa",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Razif",jenis:"Dewasa",bayar:[1,1,1,1,0,0,0,0,0,0]},
+    {nama:"Nadiah",jenis:"Dewasa",bayar:[1,1,1,1,0,0,0,0,0,0]},
+    {nama:"Kak Iti",jenis:"Dewasa",bayar:[1,1,1,0,0,0,0,0,0,0]},
+    {nama:"Kak Laini",jenis:"Dewasa",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Fathiah",jenis:"Dewasa",bayar:[1,0,0,0,0,0,0,0,0,0]},
+    {nama:"Shikin",jenis:"Dewasa",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Yana",jenis:"Dewasa",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Nina",jenis:"Dewasa",bayar:[1,1,1,0,0,0,0,0,0,0]},
+    {nama:"Alia",jenis:"Dewasa",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Ammar",jenis:"Kanak2",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Rania",jenis:"Kanak2",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Iman",jenis:"Kanak2",bayar:[1,1,1,0,0,0,0,0,0,0]},
+    {nama:"Alya",jenis:"Kanak2",bayar:[0,0,0,0,0,0,0,0,0,0]},
+    {nama:"Mateen",jenis:"Kanak2",bayar:[1,1,1,1,0,0,0,0,0,0]},
+    {nama:"Muqree",jenis:"Kanak2",bayar:[1,1,1,1,0,0,0,0,0,0]},
+  ]
+}];
+
+let data={trips:[],deletedTrips:[],deletedPeserta:[],deletedBulan:[]};
+let activeTripId=null,currentTab="aktif",editTripId=null,editPesertaIndex=-1,selectedCell=null,initialized=false;
+let armedEdit=null,armedDel=null,armedTimeout=null;
+
+function armButton(type,payload,btn){
+  document.querySelectorAll(".armed").forEach(el=>el.classList.remove("armed"));
+  if(armedEdit&&armedEdit.type===type&&JSON.stringify(armedEdit.payload)===JSON.stringify(payload)){
+    clearTimeout(armedTimeout);
+    const p=armedEdit.payload;
+    armedEdit=null;armedDel=null;
+    if(type==="editPeserta")openEditPeserta(p.tripId,p.index);
+    return true;
+  }
+  armedEdit={type,payload,time:Date.now()};
+  if(btn)btn.classList.add("armed");
+  clearTimeout(armedTimeout);
+  armedTimeout=setTimeout(()=>{armedEdit=null;armedDel=null;document.querySelectorAll(".armed").forEach(el=>el.classList.remove("armed"));},2500);
+  return false;
+}
+function armDelete(type,payload,btn,callback){
+  document.querySelectorAll(".armed").forEach(el=>el.classList.remove("armed"));
+  if(armedDel&&armedDel.type===type&&JSON.stringify(armedDel.payload)===JSON.stringify(payload)){
+    clearTimeout(armedTimeout);
+    armedDel=null;armedEdit=null;callback();return true;
+  }
+  armedDel={type,payload,time:Date.now()};
+  if(btn)btn.classList.add("armed");
+  clearTimeout(armedTimeout);
+  armedTimeout=setTimeout(()=>{armedEdit=null;armedDel=null;document.querySelectorAll(".armed").forEach(el=>el.classList.remove("armed"));},2500);
+  return false;
+}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._id);t._id=setTimeout(()=>t.classList.remove("show"),2200);}
+function confirmBox(title,msg,cb){
+  document.getElementById("confirmTitle").textContent=title;
+  document.getElementById("confirmMsg").textContent=msg;
+  const btn=document.getElementById("confirmBtn");
+  const clone=btn.cloneNode(true);
+  btn.parentNode.replaceChild(clone,btn);
+  clone.onclick=()=>{tutupModal("modalConfirm");cb();};
+  document.getElementById("modalConfirm").classList.add("show");
+}
+function tutupModal(id){document.getElementById(id).classList.remove("show");}
+function getTrip(){return data.trips.find(t=>t.id===activeTripId);}
+const SIMBOL={1:"✅",0.5:"⚠️",0:"❌"};
+const ikon=v=>SIMBOL[v]??"❌";
+function kiraCountdown(deadline){
+  if(!deadline)return null;
+  const now=new Date();now.setHours(0,0,0,0);
+  const end=new Date(deadline);end.setHours(0,0,0,0);
+  return Math.floor((end-now)/(1000*60*60*24));
+}
+
+let saveTimer=null;
+function save(){
+  try{localStorage.setItem("triptracker_backup",JSON.stringify({data,savedAt:new Date().toISOString()}));}catch(e){}
+  setSyncState("syncing");
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async ()=>{
+    try{
+      await DOC_REF.set({
+        trips:data.trips,deletedTrips:data.deletedTrips,
+        deletedPeserta:data.deletedPeserta,deletedBulan:data.deletedBulan,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      setSyncState("synced");
+    }catch(err){
+      console.error("Save error:",err);
+      setSyncState("error");
+      toast("❌ Gagal simpan");
+    }
+  },400);
+  autoBackupToDrive();
+}
+
+function muatDariBackupSetempat(){
+  try{
+    const raw=localStorage.getItem("triptracker_backup");
+    if(!raw){toast("❌ No local backup");return;}
+    const parsed=JSON.parse(raw);
+    const when=parsed.savedAt?new Date(parsed.savedAt).toLocaleString("ms-MY"):"-";
+    confirmBox("Load Local Backup","Replace current data with backup?\n\nSaved: "+when,()=>{
+      data=parsed.data;
+      if(!data.deletedTrips)data.deletedTrips=[];
+      if(!data.deletedPeserta)data.deletedPeserta=[];
+      if(!data.deletedBulan)data.deletedBulan=[];
+      save();renderLanding();toast("📦 Backup loaded");
+    });
+  }catch(e){toast("❌ Backup rosak");}
+}
+
+function initFirestore(){
+  setSyncState("connecting");
+  DOC_REF.onSnapshot(doc=>{
+    if(_isRestoring) return;
+    const overlay=document.getElementById("loadingOverlay");
+    if(doc.exists){
+      const d=doc.data();
+      data.trips=d.trips||[];
+      data.deletedTrips=d.deletedTrips||[];
+      data.deletedPeserta=d.deletedPeserta||[];
+      data.deletedBulan=d.deletedBulan||[];
+      if(!initialized){
+        const savedActive=localStorage.getItem("triptracker_active");
+        if(savedActive&&data.trips.find(t=>t.id===savedActive))activeTripId=savedActive;
+        initialized=true;
+      }
+      overlay.classList.add("hide");
+      setSyncState("synced");
+      if(activeTripId&&data.trips.find(t=>t.id===activeTripId)){
+        document.getElementById("landingPage").style.display="none";
+        document.getElementById("tripPage").style.display="block";
+        renderTrip();
+      }else{
+        activeTripId=null;
+        renderLanding();
+      }
+    }else{
+      data.trips=JSON.parse(JSON.stringify(DEFAULT_TRIPS));
+      data.deletedTrips=[];data.deletedPeserta=[];data.deletedBulan=[];
+      DOC_REF.set({
+        trips:data.trips,deletedTrips:[],deletedPeserta:[],deletedBulan:[],
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      }).then(()=>{overlay.classList.add("hide");setSyncState("synced");})
+      .catch(err=>{console.error(err);overlay.classList.add("hide");setSyncState("error");toast("❌ Init failed");data.trips=JSON.parse(JSON.stringify(DEFAULT_TRIPS));renderLanding();});
+    }
+  },err=>{
+    console.error("Snapshot error:",err);
+    document.getElementById("loadingOverlay").classList.add("hide");
+    setSyncState("error");
+    toast("❌ Cannot connect Firestore");
+    renderLanding();
+  });
+}
+
+function tukarTab(tab){currentTab=tab;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));renderLanding();}
+
+function renderLanding(){
+  document.getElementById("landingPage").style.display="block";
+  document.getElementById("tripPage").style.display="none";
+  const grid=document.getElementById("tripGrid");grid.innerHTML="";
+  const aktif=data.trips.filter(t=>t.status==="aktif");
+  const arkib=data.trips.filter(t=>t.status==="arkib");
+  document.getElementById("badgeTotalTrip").textContent="📋 "+data.trips.length+" Trip";
+  document.getElementById("badgeAktif").textContent="🟢 "+aktif.length+" Active";
+  document.getElementById("badgeArkib").textContent="📦 "+arkib.length+" Archive";
+  let gb=0,gs=0;
+  data.trips.forEach(t=>{t.peserta.forEach(p=>{const yr=t.kadar[p.jenis]||0;const s=yr*t.bulan.length;let b=0;p.bayar.forEach(v=>b+=yr*v);gb+=b;gs+=s;});});
+  document.getElementById("grandKutipan").textContent="RM"+gb;
+  document.getElementById("grandSasaran").textContent="RM"+gs;
+  document.getElementById("grandBaki").textContent="RM"+(gs-gb);
+  document.getElementById("grandPercent").textContent=(gs>0?Math.round(gb/gs*100):0)+"%";
+  const list=currentTab==="aktif"?aktif:arkib;
+  if(list.length===0){
+    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:30px;opacity:.6;">${currentTab==="aktif"?"No active trips. Tap ➕ New Trip.":"Archive is empty."}</div>`;
+    return;
+  }
+  list.forEach(t=>{
+    const card=document.createElement("div");
+    card.className="trip-card"+(t.status==="arkib"?" archived":"");
+    let tb=0,ts=0;
+    t.peserta.forEach(p=>{const yr=t.kadar[p.jenis]||0;const s=yr*t.bulan.length;let b=0;p.bayar.forEach(v=>b+=yr*v);tb+=b;ts+=s;});
+    const pct=ts>0?Math.round(tb/ts*100):0;
+    let cdHTML="";
+    const diff=kiraCountdown(t.deadline);
+    if(diff!==null){
+      if(diff<0)cdHTML=`<div class="countdown urgent">⏰ Ended ${Math.abs(diff)}d ago</div>`;
+      else if(diff===0)cdHTML=`<div class="countdown urgent">⏰ Deadline TODAY</div>`;
+      else if(diff<=7)cdHTML=`<div class="countdown urgent">⏳ ${diff} days left</div>`;
+      else cdHTML=`<div class="countdown">⏳ ${diff} days left</div>`;
+    }
+    card.innerHTML=`
+      <div class="trip-actions"><button class="btn-delete-trip" onclick="event.stopPropagation();handleDeleteTrip('${t.id}',this)">✖️</button></div>
+      <h3>🏝️ ${t.nama}</h3>
+      <div class="meta">📅 ${t.tarikh||"-"}<br>👥 ${t.peserta.length} members · 📆 ${t.bulan.length} months</div>
+      <div class="progress"><div class="progress-bar" style="width:${pct}%">${pct}%</div></div>
+      <div class="trip-stats"><span>💰 RM${tb}</span><span>🎯 RM${ts}</span><span>💸 RM${ts-tb}</span></div>
+      ${cdHTML}`;
+    card.onclick=()=>bukaTrip(t.id);
+    grid.appendChild(card);
+  });
+}
+
+let pendingDeleteTripId = null;
+
+function handleDeleteTrip(id, btn){
+  const t = data.trips.find(x=>x.id===id);
+  if(!t) return;
+  pendingDeleteTripId = id;
+  const msg = document.getElementById("deleteTripMsg");
+  msg.innerHTML = `This will move <b>${t.nama}</b> to Trash. You can restore it later.`;
+  const input = document.getElementById("deleteTripInput");
+  input.value = "";
+  const btnConfirm = document.getElementById("deleteTripConfirmBtn");
+  btnConfirm.disabled = true;
+  input.oninput = () => {
+    btnConfirm.disabled = input.value.trim().toLowerCase() !== t.nama.trim().toLowerCase();
+  };
+  document.getElementById("modalDeleteTrip").classList.add("show");
+  setTimeout(()=>input.focus(), 50);
+}
+
+function confirmDeleteTrip(){
+  if(!pendingDeleteTripId) return;
+  const id = pendingDeleteTripId;
+  pendingDeleteTripId = null;
+  tutupModal("modalDeleteTrip");
+  padamTripById(id);
+}
+
+function bukaTrip(id){
+  activeTripId=id;
+  localStorage.setItem("triptracker_active",id);
+  document.getElementById("landingPage").style.display="none";
+  document.getElementById("tripPage").style.display="block";
+  selectedCell=null;armedEdit=null;armedDel=null;
+  renderTrip();window.scrollTo(0,0);
+}
+function balikLanding(){
+  activeTripId=null;
+  localStorage.removeItem("triptracker_active");
+  selectedCell=null;armedEdit=null;armedDel=null;
+  renderLanding();window.scrollTo(0,0);
+}
+
+function renderTrip(){
+  const t=getTrip();if(!t){balikLanding();return;}
+  document.getElementById("tripTitle").textContent="🏝️ "+t.nama;
+  document.getElementById("tripSubtitle").textContent="📅 "+(t.tarikh||"-");
+  document.getElementById("badgeKadar").textContent=`👨 RM${t.kadar.Dewasa} · 🧒 RM${t.kadar.Kanak2}`;
+  document.getElementById("badgeBulan").textContent="📅 "+t.bulan.length+" Bulan";
+  document.getElementById("tripFooter").textContent=t.nama+" · Cloud Sync";
+  const cd=document.getElementById("badgeCountdown");
+  const diff=kiraCountdown(t.deadline);
+  if(diff===null){cd.textContent="⏳ No deadline";cd.style.background="rgba(255,255,255,.22)";}
+  else if(diff<0){cd.textContent="⏰ Ended "+Math.abs(diff)+"d";cd.style.background="rgba(255,59,48,.7)";}
+  else if(diff===0){cd.textContent="⏰ TODAY";cd.style.background="rgba(255,59,48,.7)";}
+  else if(diff<=7){cd.textContent="⏳ "+diff+" days";cd.style.background="rgba(255,159,10,.7)";}
+  else{cd.textContent="⏳ "+diff+" days";cd.style.background="rgba(255,255,255,.22)";}
+
+  const q=(document.getElementById("cari").value||"").toLowerCase().trim();
+  const thead=document.querySelector("#jadual thead");
+  const tbody=document.querySelector("#jadual tbody");
+  const tfoot=document.querySelector("#jadual tfoot");
+
+  let h=`<tr><th>#</th><th>Name</th><th>Cat</th><th>Rate</th>`;
+  t.bulan.forEach((b,bi)=>{h+=`<th class="bulan">${b}</th>`;});
+  h+=`<th>Paid</th><th>Target</th><th>Balance</th><th></th></tr>`;
+  thead.innerHTML=h;
+
+  tbody.innerHTML="";
+  let jb=0,js=0;
+  const kb=Array(t.bulan.length).fill(0);
+  t.peserta.forEach((p,i)=>{
+    while(p.bayar.length<t.bulan.length)p.bayar.push(0);
+    p.bayar.length=t.bulan.length;
+    const yr=t.kadar[p.jenis]||0;
+    const s=yr*t.bulan.length;
+    let b=0;
+    p.bayar.forEach((v,bi)=>{b+=yr*v;kb[bi]+=yr*v;});
+    const baki=s-b;jb+=b;js+=s;
+    if(q&&!p.nama.toLowerCase().includes(q))return;
+    const tr=document.createElement("tr");
+    let html=`<td>${i+1}</td><td class="name">${p.nama}</td><td><span class="tag ${p.jenis==="Dewasa"?"dewasa":"kanak"}">${p.jenis==="Dewasa"?"Adult":"Kid"}</span></td><td class="money">${yr}</td>`;
+    p.bayar.forEach((v,bi)=>{
+      const isSel=selectedCell&&selectedCell.i===i&&selectedCell.b===bi;
+      html+=`<td class="status ${isSel?'selected':''}" data-i="${i}" data-b="${bi}">${ikon(v)}</td>`;
+    });
+    html+=`<td class="money">${b}</td><td class="money">${s}</td><td class="${baki===0?'lunas':'baki'}">${baki}</td>
+      <td><button class="edit" onclick="event.stopPropagation();handleEditPeserta('${t.id}',${i},this)">✏️</button><button class="del" onclick="event.stopPropagation();handleDeletePeserta('${t.id}',${i},this)">🗑️</button></td>`;
+    tr.innerHTML=html;
+    tbody.appendChild(tr);
+  });
+  let f=`<tr><td colspan="4">TOTAL</td>`;
+  kb.forEach(v=>f+=`<td class="money">${v?v:""}</td>`);
+  f+=`<td class="money">${jb}</td><td class="money">${js}</td><td class="baki">${js-jb}</td><td></td></tr>`;
+  tfoot.innerHTML=f;
+  document.getElementById("totalKutipan").textContent="RM"+jb;
+  document.getElementById("sasaran").textContent="RM"+js;
+  document.getElementById("bakiSemua").textContent="RM"+(js-jb);
+  document.getElementById("bilPeserta").textContent=t.peserta.length;
+
+  document.querySelectorAll(".status").forEach(td=>{
+    td.addEventListener("click",e=>{
+      e.stopPropagation();
+      const i=+td.dataset.i,b=+td.dataset.b;
+      if(selectedCell&&selectedCell.i===i&&selectedCell.b===b){
+        const s=t.peserta[i].bayar[b];
+        t.peserta[i].bayar[b]=s===1?0:s===0?0.5:1;
+        selectedCell=null;
+        td.classList.add("pop");
+        save();
+        setTimeout(()=>renderTrip(),150);
+      }else{selectedCell={i,b};renderTrip();}
+    });
+  });
+  document.body.onclick=e=>{if(!e.target.classList.contains("status")&&selectedCell&&activeTripId){selectedCell=null;renderTrip();}};
+  if(typeof renderNotes === "function") renderNotes();
+}
+
+function handleEditPeserta(tripId,index,btn){
+  if(!armButton("editPeserta",{tripId,index},btn))toast("✏️ Tap again to edit");
+}
+function openEditPeserta(tripId,index){
+  const t=data.trips.find(x=>x.id===tripId);if(!t)return;
+  activeTripId=tripId;editPesertaIndex=index;
+  document.getElementById("modalNamaTitle").textContent="✏️ Edit Member";
+  document.getElementById("inputNama").value=t.peserta[index].nama;
+  document.getElementById("inputJenis").value=t.peserta[index].jenis;
+  document.getElementById("modalNama").classList.add("show");
+  document.getElementById("inputNama").focus();
+}
+function handleDeletePeserta(tripId,index,btn){
+  if(!armDelete("peserta",{tripId,index},btn,()=>{
+    const t=data.trips.find(x=>x.id===tripId);if(!t)return;
+    const p=t.peserta[index];if(!p)return;
+    data.deletedPeserta.push({...p,_deletedAt:new Date().toISOString(),_tripId:tripId,_tripNama:t.nama,_originalIndex:index});
+    t.peserta.splice(index,1);
+    selectedCell=null;save();renderTrip();
+    toast("🗑️ "+p.nama+" moved to Trash");
+  }))toast("🗑️ Tap again to delete");
+}
+
+function bukaModalTrip(){
+  editTripId=null;
+  document.getElementById("modalTripTitle").textContent="➕ New Trip";
+  document.getElementById("inputTripNama").value="";
+  document.getElementById("inputTripTarikh").value="";
+  document.getElementById("inputTripDeadline").value="";
+  document.getElementById("inputKadarDewasa").value=30;
+  document.getElementById("inputKadarKanak").value=20;
+  document.getElementById("inputStatus").value="aktif";
+  const sel=document.getElementById("inputSalinDari");
+  sel.innerHTML='<option value="">— None —</option>';
+  data.trips.forEach(t=>{sel.innerHTML+=`<option value="${t.id}">${t.nama} (${t.peserta.length})</option>`;});
+  document.getElementById("modalTrip").classList.add("show");
+  document.getElementById("inputTripNama").focus();
+}
+function bukaModalEditTrip(){
+  const t=getTrip();if(!t)return;
+  editTripId=t.id;
+  document.getElementById("modalTripTitle").textContent="⚙️ Edit Trip";
+  document.getElementById("inputTripNama").value=t.nama;
+  document.getElementById("inputTripTarikh").value=t.tarikh||"";
+  document.getElementById("inputTripDeadline").value=t.deadline||"";
+  document.getElementById("inputKadarDewasa").value=t.kadar.Dewasa;
+  document.getElementById("inputKadarKanak").value=t.kadar.Kanak2;
+  document.getElementById("inputStatus").value=t.status;
+  const sel=document.getElementById("inputSalinDari");
+  sel.innerHTML='<option value="">— None —</option>';
+  data.trips.filter(x=>x.id!==t.id).forEach(x=>{sel.innerHTML+=`<option value="${x.id}">${x.nama} (${x.peserta.length})</option>`;});
+  document.getElementById("modalTrip").classList.add("show");
+}
+function simpanTrip(){
+  const nama=document.getElementById("inputTripNama").value.trim();
+  if(!nama){toast("Enter trip name");return;}
+  const tarikh=document.getElementById("inputTripTarikh").value.trim();
+  const deadline=document.getElementById("inputTripDeadline").value;
+  const kD=+document.getElementById("inputKadarDewasa").value||30;
+  const kK=+document.getElementById("inputKadarKanak").value||20;
+  const status=document.getElementById("inputStatus").value;
+  const salin=document.getElementById("inputSalinDari").value;
+  if(deadline){
+    const today=new Date();today.setHours(0,0,0,0);
+    const dl=new Date(deadline);dl.setHours(0,0,0,0);
+    if(dl<today&&!editTripId){toast("❌ Deadline cannot be past");return;}
+    if(editTripId){const t=data.trips.find(x=>x.id===editTripId);if(t.deadline!==deadline&&dl<today){toast("❌ New deadline cannot be past");return;}}
+  }
+  if(editTripId){
+    const t=data.trips.find(x=>x.id===editTripId);
+    t.nama=nama;t.tarikh=tarikh;t.deadline=deadline;t.kadar={Dewasa:kD,Kanak2:kK};t.status=status;
+    toast("✏️ Trip updated");
+  }else{
+    const id="trip_"+Date.now();
+    let peserta=[];
+    if(salin){
+      const src=data.trips.find(x=>x.id===salin);
+      if(src){const bl=["Jan","Feb","Mac","Apr","Mei","Jun"];peserta=src.peserta.map(p=>({nama:p.nama,jenis:p.jenis,bayar:Array(bl.length).fill(0)}));}
+    }
+    data.trips.push({id,nama,tarikh,deadline,kadar:{Dewasa:kD,Kanak2:kK},status,bulan:["Jan","Feb","Mac","Apr","Mei","Jun"],peserta});
+    toast("✅ Trip added");
+  }
+  save();tutupModal("modalTrip");
+  if(activeTripId)renderTrip();else renderLanding();
+}
+function padamTripById(id){
+  const t=data.trips.find(x=>x.id===id);if(!t)return;
+  data.deletedTrips.push({...t,_deletedAt:new Date().toISOString()});
+  data.trips=data.trips.filter(x=>x.id!==id);
+  if(activeTripId===id)activeTripId=null;
+  save();
+  if(activeTripId)renderTrip();else renderLanding();
+  toast("🗑️ "+t.nama+" moved to Trash");
+}
+function padamBulan(bi){
+  const t=getTrip();if(!t)return;
+  const nama=t.bulan[bi];
+  confirmBox("Delete Month",`Delete month "${nama}"? Can restore from Trash.`,()=>{
+    const snap=t.peserta.map(p=>({nama:p.nama,nilai:p.bayar[bi]}));
+    data.deletedBulan.push({_deletedAt:new Date().toISOString(),_tripId:t.id,_tripNama:t.nama,bulan:nama,index:bi,pesertaSnapshot:snap});
+    t.bulan.splice(bi,1);
+    t.peserta.forEach(p=>p.bayar.splice(bi,1));
+    selectedCell=null;save();renderTrip();
+    toast("🗑️ Month "+nama+" moved to Trash");
+  });
+}
+function bukaModalNama(){
+  editPesertaIndex=-1;
+  document.getElementById("modalNamaTitle").textContent="➕ Add Member";
+  document.getElementById("inputNama").value="";
+  document.getElementById("inputJenis").value="Dewasa";
+  document.getElementById("modalNama").classList.add("show");
+  document.getElementById("inputNama").focus();
+}
+function simpanNama(){
+  const t=getTrip();if(!t)return;
+  const nama=document.getElementById("inputNama").value.trim();
+  if(!nama){toast("Enter name");return;}
+  const jenis=document.getElementById("inputJenis").value;
+  const dup=t.peserta.some((p,idx)=>{if(editPesertaIndex>=0&&idx===editPesertaIndex)return false;return p.nama.toLowerCase()===nama.toLowerCase();});
+  if(dup){toast('❌ Name "'+nama+'" already exists');return;}
+  if(editPesertaIndex>=0){
+    t.peserta[editPesertaIndex].nama=nama;
+    t.peserta[editPesertaIndex].jenis=jenis;
+    toast("✏️ "+nama+" updated");
+  }else{
+    t.peserta.push({nama,jenis,bayar:Array(t.bulan.length).fill(0)});
+    toast("✅ "+nama+" added");
+  }
+  save();renderTrip();tutupModal("modalNama");
+}
+function bukaModalBulan(){
+  document.getElementById("inputBulan").value="";
+  document.getElementById("modalBulan").classList.add("show");
+  document.getElementById("inputBulan").focus();
+}
+function simpanBulan(){
+  const t=getTrip();if(!t)return;
+  const nama=document.getElementById("inputBulan").value.trim();
+  if(!nama){toast("Enter month name");return;}
+  if(t.bulan.includes(nama)){toast("Month already exists");return;}
+  t.bulan.push(nama);
+  t.peserta.forEach(p=>p.bayar.push(0));
+  save();renderTrip();tutupModal("modalBulan");
+  toast("✅ Month "+nama+" added");
+}
+
+function bukaTongSampah(){renderTongSampah();document.getElementById("modalTongSampah").classList.add("show");}
+function renderTongSampah(){
+  const list=document.getElementById("trashList");list.innerHTML="";
+  const total=data.deletedTrips.length+data.deletedPeserta.length+data.deletedBulan.length;
+  if(total===0){list.innerHTML=`<div style="text-align:center;padding:20px;opacity:.6;font-size:.86rem;">Trash is empty 🎉</div>`;return;}
+  data.deletedTrips.forEach((t,idx)=>{
+    const when=t._deletedAt?new Date(t._deletedAt).toLocaleString("ms-MY"):"-";
+    const div=document.createElement("div");div.className="trash-item";
+    div.innerHTML=`<div class="info"><b>🏝️ ${t.nama}</b><small>Trip · ${t.peserta?.length||0} members · ${when}</small></div><div class="actions"><button class="btn btn-green btn-sm" onclick="pulihTrip(${idx})">♻️ Restore</button><button class="btn btn-danger btn-sm" onclick="padamKekal('trip',${idx})">🗑️ Delete</button></div>`;
+    list.appendChild(div);
+  });
+  data.deletedPeserta.forEach((p,idx)=>{
+    const when=p._deletedAt?new Date(p._deletedAt).toLocaleString("ms-MY"):"-";
+    const div=document.createElement("div");div.className="trash-item";
+    div.innerHTML=`<div class="info"><b>👤 ${p.nama} <span class="tag ${p.jenis==="Dewasa"?"dewasa":"kanak"}">${p.jenis==="Dewasa"?"A":"K"}</span></b><small>From ${p._tripNama||"?"} · ${when}</small></div><div class="actions"><button class="btn btn-green btn-sm" onclick="pulihPeserta(${idx})">♻️ Restore</button><button class="btn btn-danger btn-sm" onclick="padamKekal('peserta',${idx})">🗑️ Delete</button></div>`;
+    list.appendChild(div);
+  });
+  data.deletedBulan.forEach((b,idx)=>{
+    const when=b._deletedAt?new Date(b._deletedAt).toLocaleString("ms-MY"):"-";
+    const div=document.createElement("div");div.className="trash-item";
+    div.innerHTML=`<div class="info"><b>📅 Month ${b.bulan}</b><small>From ${b._tripNama||"?"} · ${when}</small></div><div class="actions"><button class="btn btn-green btn-sm" onclick="pulihBulan(${idx})">♻️ Restore</button><button class="btn btn-danger btn-sm" onclick="padamKekal('bulan',${idx})">🗑️ Delete</button></div>`;
+    list.appendChild(div);
+  });
+}
+function pulihTrip(idx){const t=data.deletedTrips[idx];if(!t)return;const c={...t};delete c._deletedAt;data.trips.push(c);data.deletedTrips.splice(idx,1);save();renderTongSampah();renderLanding();toast("♻️ "+t.nama+" restored");}
+function pulihPeserta(idx){
+  const p=data.deletedPeserta[idx];if(!p)return;
+  const trip=data.trips.find(x=>x.id===p._tripId);
+  if(!trip){toast("❌ Original trip not found");return;}
+  while(p.bayar.length<trip.bulan.length)p.bayar.push(0);
+  p.bayar.length=trip.bulan.length;
+  trip.peserta.push({nama:p.nama,jenis:p.jenis,bayar:p.bayar});
+  data.deletedPeserta.splice(idx,1);
+  save();renderTongSampah();if(activeTripId===trip.id)renderTrip();
+  toast("♻️ "+p.nama+" restored");
+}
+function pulihBulan(idx){
+  const b=data.deletedBulan[idx];if(!b)return;
+  const trip=data.trips.find(x=>x.id===b._tripId);
+  if(!trip){toast("❌ Original trip not found");return;}
+  if(trip.bulan.includes(b.bulan)){toast("❌ Month already exists");return;}
+  const pos=Math.min(b.index,trip.bulan.length);
+  trip.bulan.splice(pos,0,b.bulan);
+  trip.peserta.forEach(p=>{const snap=b.pesertaSnapshot?.find(s=>s.nama===p.nama);p.bayar.splice(pos,0,snap?snap.nilai:0);});
+  data.deletedBulan.splice(idx,1);
+  save();renderTongSampah();if(activeTripId===trip.id)renderTrip();
+  toast("♻️ Month "+b.bulan+" restored");
+}
+function padamKekal(type,idx){
+  const lbl=type==="trip"?"trip":type==="peserta"?"member":"month";
+  confirmBox("Delete Forever","Permanently delete this "+lbl+"? Cannot undo.",()=>{
+    if(type==="trip")data.deletedTrips.splice(idx,1);
+    else if(type==="peserta")data.deletedPeserta.splice(idx,1);
+    else data.deletedBulan.splice(idx,1);
+    save();renderTongSampah();toast("🗑️ Deleted forever");
+  });
+}
+
+function exportCSV(){
+  const t=getTrip();if(!t)return;
+  let rows=[["#","Name","Category","Rate",...t.bulan,"Paid","Target","Balance"]];
+  t.peserta.forEach((p,i)=>{
+    const yr=t.kadar[p.jenis]||0;let b=0;
+    const st=p.bayar.map(v=>{b+=yr*v;return v===1?"Paid":v===0.5?"Partial":"Unpaid";});
+    const s=yr*t.bulan.length;
+    rows.push([i+1,p.nama,p.jenis,yr,...st,b,s,s-b]);
+  });
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="record_"+t.id+".csv";a.click();
+  toast("📤 CSV downloaded");
+}
+function backupTrip(){
+  const t=getTrip();if(!t)return;
+  const blob=new Blob([JSON.stringify(t,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="trip_"+t.id+"_"+new Date().toISOString().slice(0,10)+".json";a.click();
+  toast("💾 Trip backup saved");
+}
+function backupAll(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="triptracker_backup_"+new Date().toISOString().slice(0,10)+".json";a.click();
+  toast("💾 Backup saved");
+}
+function restoreAll(e){
+  const file = e.target.files[0];
+  if(!file) return;
+
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      let d = JSON.parse(r.result);
+      if(d.data && d.data.trips) d = d.data;
+      if(!d.trips || !Array.isArray(d.trips)) throw new Error("Format tidak sah");
+
+      confirmBox(
+        "Restore Backup",
+        "This will replace ALL current data with the backup file. Continue?",
+        () => {
+          data.trips = d.trips;
+          data.deletedTrips = d.deletedTrips || [];
+          data.deletedPeserta = d.deletedPeserta || [];
+          data.deletedBulan = d.deletedBulan || [];
+
+          _isRestoring = true;
+          save();
+          setTimeout(() => { _isRestoring = false; }, 1500);
+
+          renderLanding();
+          toast("📥 Data restored successfully");
+        }
+      );
+    }catch(err){
+      console.error("Restore error:", err);
+      toast("❌ Invalid or corrupted backup file");
+    }
+    e.target.value = "";
+  };
+
+  r.readAsText(file);
+}
+
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;
+  const b=document.getElementById("btnInstall");if(b)b.style.display="inline-flex";
+});
+window.addEventListener("appinstalled",()=>{
+  deferredPrompt=null;const b=document.getElementById("btnInstall");if(b)b.style.display="none";toast("✅ Trip Tracker installed!");
+});
+async function installPwa(){
+  if(!deferredPrompt){toast("ℹ️ Use browser menu: 'Add to Home Screen'");return;}
+  deferredPrompt.prompt();
+  const {outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;const b=document.getElementById("btnInstall");if(b)b.style.display="none";
+}
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("SW error:",err));});
+}
+
+startPresence();
+initFirestore();
+document.querySelectorAll(".modal").forEach(m=>{m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show");});});
+</script>
+
+<script src="notes.js"></script>
+<script>
+  if(typeof initNotes === "function") initNotes();
+</script>
+</body>
+</html>
