@@ -1,0 +1,100 @@
+/* iOS-style smooth UI untuk Android */
+:root{
+  --ios-blue:#0A84FF;
+  --ios-red:#FF3B30;
+  --ios-green:#30D158;
+  --ios-orange:#FF9F0A;
+  --ios-purple:#BF5AF2;
+  --ios-teal:#5AC8FA;
+  --ios-gray:#8E8E93;
+  --ios-bg:rgba(242,242,247,.82);
+  --ios-card:rgba(255,255,255,.78);
+  --ios-border:rgba(60,60,67,.12);
+  --ios-blur:blur(20px);
+  --ios-spring:cubic-bezier(.34,1.56,.64,1);
+  --ios-radius:16px;
+  --ios-shadow:0 4px 14px rgba(0,0,0,.08);
+}
+body.dark{
+  --ios-bg:rgba(28,28,30,.85);
+  --ios-card:rgba(44,44,46,.78);
+  --ios-border:rgba(255,255,255,.1);
+}
+html{
+  scroll-behavior:smooth;
+  -webkit-tap-highlight-color:transparent;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+}
+.card,.trip-card,.modal-box{
+  backdrop-filter:var(--ios-blur);
+  -webkit-backdrop-filter:var(--ios-blur);
+  background:var(--ios-card);
+  border:1px solid var(--ios-border);
+  border-radius:var(--ios-radius);
+  box-shadow:var(--ios-shadow);
+  transition:transform .25s var(--ios-spring), box-shadow .25s;
+}
+.trip-card:active{
+  transform:scale(.97);
+}
+.btn{
+  transition:transform .15s var(--ios-spring), background .15s, opacity .15s;
+}
+.btn:active{
+  transform:scale(.95);
+  opacity:.85;
+}
+.modal{
+  backdrop-filter:blur(8px);
+  transition:opacity .25s;
+}
+.modal-box{
+  animation:slideUp .35s var(--ios-spring);
+  border-radius:20px;
+  padding:20px;
+}
+@keyframes slideUp{
+  from{transform:translateY(40px) scale(.95);opacity:0;}
+  to{transform:translateY(0) scale(1);opacity:1;}
+}
+.status{
+  transition:background .15s, transform .1s;
+  border-radius:8px;
+}
+.status:active{
+  transform:scale(.85);
+}
+.badge{
+  border-radius:20px;
+  transition:transform .2s var(--ios-spring);
+}
+.badge:active{
+  transform:scale(.95);
+}
+header{
+  padding-top:max(22px, env(safe-area-inset-top));
+}
+footer{
+  padding-bottom:max(10px, env(safe-area-inset-bottom));
+}
+.search{
+  border-radius:12px;
+  padding:11px 14px;
+  font-size:.85rem;
+  background:var(--ios-card);
+  border:1.5px solid var(--ios-border);
+}
+.search:focus{
+  border-color:var(--ios-blue);
+  box-shadow:0 0 0 3px rgba(10,132,255,.15);
+}
+@media (hover: none){
+  .card:hover,.trip-card:hover,.btn:hover{
+    transform:none;
+    box-shadow:var(--ios-shadow);
+  }
+}
