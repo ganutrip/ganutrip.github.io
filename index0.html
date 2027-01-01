@@ -816,7 +816,7 @@ function save(){
         updatedAt:firebase.firestore.FieldValue.serverTimestamp()
       });
       setSyncState("synced");
-setDriveBackupStatus("synced");  // <-- TAMBAH
+
     }catch(err){
       console.error("Save error:",err);
       setSyncState("error");
